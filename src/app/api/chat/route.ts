@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json(
         { error: "Messages array is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     if (!apiKey) {
       return NextResponse.json(
         { error: "GROQ_API_KEY is not configured on the server" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -68,14 +68,17 @@ export async function POST(request: NextRequest) {
           temperature: 0.7,
           max_tokens: 1024,
         }),
-      }
+      },
     );
 
     if (!response.ok) {
       const errorData = await response.json();
       return NextResponse.json(
-        { error: errorData.error?.message || "Failed to get response from Groq API" },
-        { status: response.status }
+        {
+          error:
+            errorData.error?.message || "Failed to get response from Groq API",
+        },
+        { status: response.status },
       );
     }
 
@@ -85,7 +88,7 @@ export async function POST(request: NextRequest) {
     if (!content) {
       return NextResponse.json(
         { error: "No response content from Groq API" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -94,7 +97,7 @@ export async function POST(request: NextRequest) {
     console.error("Error in chat API route:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

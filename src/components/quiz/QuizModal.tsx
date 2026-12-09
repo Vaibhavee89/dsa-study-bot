@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuizCard } from "./QuizCard";
@@ -34,7 +34,7 @@ export function QuizModal({
     setShowResults(false);
   }, [questionCount, topic]);
 
-  useMemo(() => {
+  useEffect(() => {
     if (isOpen && questions.length === 0) {
       initQuiz();
     }
@@ -44,7 +44,9 @@ export function QuizModal({
 
   const currentQuestion = questions[currentIndex];
   const hasAnsweredCurrent = answers[currentIndex] !== undefined;
-  const allAnswered = answers.length === questions.length && answers.every((a) => a !== undefined);
+  const allAnswered =
+    answers.length === questions.length &&
+    answers.every((a) => a !== undefined);
 
   const handleAnswer = (answerIndex: number) => {
     const newAnswers = [...answers];
@@ -123,10 +125,7 @@ export function QuizModal({
                 <ChevronLeft className="h-4 w-4 mr-1" />
                 Previous
               </Button>
-              <Button
-                onClick={handleNext}
-                disabled={!hasAnsweredCurrent}
-              >
+              <Button onClick={handleNext} disabled={!hasAnsweredCurrent}>
                 {currentIndex === questions.length - 1 ? "See Results" : "Next"}
                 {currentIndex < questions.length - 1 && (
                   <ChevronRight className="h-4 w-4 ml-1" />

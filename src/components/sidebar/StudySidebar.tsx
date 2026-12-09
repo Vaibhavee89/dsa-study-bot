@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { 
-  BookOpen, 
-  Brain, 
-  Layers, 
-  ChevronLeft, 
+import {
+  BookOpen,
+  Brain,
+  Layers,
+  ChevronLeft,
   ChevronRight,
   X,
-  BarChart3
+  BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,7 +30,9 @@ export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
   const [showFlashcards, setShowFlashcards] = useState(false);
-  const [activeTab, setActiveTab] = useState<"progress" | "study" | "visualize">("progress");
+  const [activeTab, setActiveTab] = useState<
+    "progress" | "study" | "visualize"
+  >("progress");
 
   return (
     <>
@@ -40,18 +42,22 @@ export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
         size="icon"
         className={cn(
           "fixed top-4 left-4 z-50 transition-all duration-300",
-          isOpen && "left-[340px]"
+          isOpen && "left-[340px]",
         )}
         onClick={() => setIsOpen(!isOpen)}
       >
-        {isOpen ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+        {isOpen ? (
+          <ChevronLeft className="h-4 w-4" />
+        ) : (
+          <ChevronRight className="h-4 w-4" />
+        )}
       </Button>
 
       {/* Sidebar */}
       <div
         className={cn(
           "fixed top-0 left-0 h-full w-[320px] bg-background border-r z-40 transition-transform duration-300 overflow-y-auto",
-          isOpen ? "translate-x-0" : "-translate-x-full"
+          isOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="p-4 space-y-4">
@@ -103,10 +109,12 @@ export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
           {activeTab === "study" && (
             <div className="space-y-4">
               {/* Daily Challenge */}
-              <DailyChallenge onSelectProblem={(problem) => {
-                onSelectProblem?.(problem);
-                setIsOpen(false);
-              }} />
+              <DailyChallenge
+                onSelectProblem={(problem) => {
+                  onSelectProblem?.(problem);
+                  setIsOpen(false);
+                }}
+              />
 
               {/* Quick Actions */}
               <Card>
@@ -134,7 +142,9 @@ export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
                     variant="outline"
                     className="w-full justify-start"
                     onClick={() => {
-                      onSelectProblem?.("Can you give me a random DSA problem to practice?");
+                      onSelectProblem?.(
+                        "Can you give me a random DSA problem to practice?",
+                      );
                       setIsOpen(false);
                     }}
                   >

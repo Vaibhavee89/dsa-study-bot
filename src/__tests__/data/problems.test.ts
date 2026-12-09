@@ -99,7 +99,7 @@ describe("Problem Database", () => {
       const result = filterProblems({ topics: ["arrays", "hash-table"] });
       result.forEach((p) => {
         const hasMatchingTopic = p.topics.some((t) =>
-          ["arrays", "hash-table"].includes(t)
+          ["arrays", "hash-table"].includes(t),
         );
         expect(hasMatchingTopic).toBe(true);
       });

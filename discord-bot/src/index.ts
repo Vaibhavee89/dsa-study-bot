@@ -1,4 +1,10 @@
-import { Client, GatewayIntentBits, Events, Collection, ChatInputCommandInteraction } from "discord.js";
+import {
+  Client,
+  GatewayIntentBits,
+  Events,
+  Collection,
+  ChatInputCommandInteraction,
+} from "discord.js";
 import * as dotenv from "dotenv";
 import * as commands from "./commands";
 
@@ -13,7 +19,7 @@ if (!token) {
 
 // Create client
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds]
+  intents: [GatewayIntentBits.Guilds],
 });
 
 // Store commands
@@ -43,7 +49,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
     const command = commandCollection.get(interaction.commandName);
 
     if (!command) {
-      console.error(`No command matching ${interaction.commandName} was found.`);
+      console.error(
+        `No command matching ${interaction.commandName} was found.`,
+      );
       return;
     }
 
@@ -51,7 +59,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       await command.execute(interaction);
     } catch (error) {
       console.error(`Error executing ${interaction.commandName}:`, error);
-      
+
       const errorMessage = "There was an error executing this command!";
       if (interaction.replied || interaction.deferred) {
         await interaction.followUp({ content: errorMessage, ephemeral: true });
@@ -72,7 +80,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
     try {
       await command.autocomplete(interaction);
     } catch (error) {
-      console.error(`Error in autocomplete for ${interaction.commandName}:`, error);
+      console.error(
+        `Error in autocomplete for ${interaction.commandName}:`,
+        error,
+      );
     }
   }
 });

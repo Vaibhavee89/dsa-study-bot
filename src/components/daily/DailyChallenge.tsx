@@ -14,14 +14,18 @@ const difficultyColors = {
   hard: "text-red-500 bg-red-500/10",
 };
 
-export function DailyChallenge({ onSelectProblem }: { onSelectProblem?: (problem: string) => void }) {
+export function DailyChallenge({
+  onSelectProblem,
+}: {
+  onSelectProblem?: (problem: string) => void;
+}) {
   const dailyProblem = useMemo(() => getDailyProblem(), []);
   const { isCompleted, isInProgress } = useProblemProgress(dailyProblem.id);
 
   const handleAskAbout = () => {
     if (onSelectProblem) {
       onSelectProblem(
-        `I'd like help with today's daily challenge: ${dailyProblem.title} (LeetCode #${dailyProblem.leetcodeId}). Can you give me a hint on how to approach this problem?`
+        `I'd like help with today's daily challenge: ${dailyProblem.title} (LeetCode #${dailyProblem.leetcodeId}). Can you give me a hint on how to approach this problem?`,
       );
     }
   };
@@ -47,7 +51,7 @@ export function DailyChallenge({ onSelectProblem }: { onSelectProblem?: (problem
             <span
               className={cn(
                 "text-xs px-2 py-0.5 rounded-full capitalize",
-                difficultyColors[dailyProblem.difficulty]
+                difficultyColors[dailyProblem.difficulty],
               )}
             >
               {dailyProblem.difficulty}
@@ -60,10 +64,7 @@ export function DailyChallenge({ onSelectProblem }: { onSelectProblem?: (problem
 
         <div className="flex flex-wrap gap-1">
           {dailyProblem.topics.slice(0, 3).map((topic) => (
-            <span
-              key={topic}
-              className="text-xs bg-muted px-2 py-0.5 rounded"
-            >
+            <span key={topic} className="text-xs bg-muted px-2 py-0.5 rounded">
               {topic}
             </span>
           ))}
@@ -79,11 +80,7 @@ export function DailyChallenge({ onSelectProblem }: { onSelectProblem?: (problem
             Ask for Hints
           </Button>
           {dailyProblem.leetcodeUrl && (
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-            >
+            <Button variant="outline" size="sm" asChild>
               <a
                 href={dailyProblem.leetcodeUrl}
                 target="_blank"

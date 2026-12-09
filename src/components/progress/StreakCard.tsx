@@ -38,14 +38,18 @@ export function StreakCard() {
             <div className="flex items-center justify-center mb-1">
               <Target className="h-6 w-6 text-blue-500" />
             </div>
-            <div className="text-2xl font-bold">{progress.totalProblemsAttempted}</div>
+            <div className="text-2xl font-bold">
+              {progress.totalProblemsAttempted}
+            </div>
             <div className="text-xs text-muted-foreground">Attempted</div>
           </div>
           <div className="text-center">
             <div className="flex items-center justify-center mb-1">
               <Trophy className="h-6 w-6 text-yellow-500" />
             </div>
-            <div className="text-2xl font-bold">{progress.totalProblemsCompleted}</div>
+            <div className="text-2xl font-bold">
+              {progress.totalProblemsCompleted}
+            </div>
             <div className="text-xs text-muted-foreground">Completed</div>
           </div>
         </div>

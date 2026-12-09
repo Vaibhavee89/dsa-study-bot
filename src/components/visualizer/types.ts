@@ -46,7 +46,8 @@ export const ALGORITHMS: Algorithm[] = [
     id: "bubble-sort",
     name: "Bubble Sort",
     type: "sorting",
-    description: "Repeatedly swaps adjacent elements if they are in wrong order",
+    description:
+      "Repeatedly swaps adjacent elements if they are in wrong order",
     timeComplexity: { best: "O(n)", average: "O(n²)", worst: "O(n²)" },
     spaceComplexity: "O(1)",
     stable: true,
@@ -74,7 +75,11 @@ export const ALGORITHMS: Algorithm[] = [
     name: "Quick Sort",
     type: "sorting",
     description: "Divides array using pivot and recursively sorts partitions",
-    timeComplexity: { best: "O(n log n)", average: "O(n log n)", worst: "O(n²)" },
+    timeComplexity: {
+      best: "O(n log n)",
+      average: "O(n log n)",
+      worst: "O(n²)",
+    },
     spaceComplexity: "O(log n)",
     stable: false,
   },
@@ -83,7 +88,11 @@ export const ALGORITHMS: Algorithm[] = [
     name: "Merge Sort",
     type: "sorting",
     description: "Divides array in half, sorts, and merges back together",
-    timeComplexity: { best: "O(n log n)", average: "O(n log n)", worst: "O(n log n)" },
+    timeComplexity: {
+      best: "O(n log n)",
+      average: "O(n log n)",
+      worst: "O(n log n)",
+    },
     spaceComplexity: "O(n)",
     stable: true,
   },
@@ -91,7 +100,8 @@ export const ALGORITHMS: Algorithm[] = [
     id: "binary-search",
     name: "Binary Search",
     type: "searching",
-    description: "Searches sorted array by repeatedly dividing search interval in half",
+    description:
+      "Searches sorted array by repeatedly dividing search interval in half",
     timeComplexity: { best: "O(1)", average: "O(log n)", worst: "O(log n)" },
     spaceComplexity: "O(1)",
     stable: true,
@@ -107,6 +117,13 @@ export const ALGORITHMS: Algorithm[] = [
   },
 ];
 
-export function generateRandomArray(size: number, min: number = 5, max: number = 100): number[] {
-  return Array.from({ length: size }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+export function generateRandomArray(
+  size: number,
+  min: number = 5,
+  max: number = 100,
+): number[] {
+  return Array.from(
+    { length: size },
+    () => Math.floor(Math.random() * (max - min + 1)) + min,
+  );
 }

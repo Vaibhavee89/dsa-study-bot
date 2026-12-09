@@ -82,7 +82,8 @@ export const topics: Topic[] = [
   {
     slug: "backtracking",
     name: "Backtracking",
-    description: "Exploring all possibilities by building solutions incrementally",
+    description:
+      "Exploring all possibilities by building solutions incrementally",
     icon: "↩️",
   },
   {
@@ -151,18 +152,39 @@ export const getTopicBySlug = (slug: string): Topic | undefined => {
   return topics.find((topic) => topic.slug === slug);
 };
 
-export const getTopicsByCategory = (category: "data-structures" | "algorithms" | "techniques"): Topic[] => {
+export const getTopicsByCategory = (
+  category: "data-structures" | "algorithms" | "techniques",
+): Topic[] => {
   const categories = {
     "data-structures": [
-      "arrays", "strings", "hash-table", "linked-list", "stack", "queue",
-      "tree", "binary-tree", "binary-search-tree", "heap", "graph", "trie"
+      "arrays",
+      "strings",
+      "hash-table",
+      "linked-list",
+      "stack",
+      "queue",
+      "tree",
+      "binary-tree",
+      "binary-search-tree",
+      "heap",
+      "graph",
+      "trie",
     ],
-    "algorithms": [
-      "sorting", "binary-search", "dynamic-programming", "greedy", "backtracking"
+    algorithms: [
+      "sorting",
+      "binary-search",
+      "dynamic-programming",
+      "greedy",
+      "backtracking",
     ],
-    "techniques": [
-      "two-pointers", "sliding-window", "recursion", "bit-manipulation",
-      "union-find", "divide-and-conquer", "math"
+    techniques: [
+      "two-pointers",
+      "sliding-window",
+      "recursion",
+      "bit-manipulation",
+      "union-find",
+      "divide-and-conquer",
+      "math",
     ],
   };
 

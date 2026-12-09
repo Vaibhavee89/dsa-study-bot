@@ -122,10 +122,19 @@ export function* insertionSort(arr: number[]): Generator<AlgorithmStep> {
   };
 }
 
-export function* quickSort(arr: number[], low: number = 0, high: number = arr.length - 1, sorted: number[] = []): Generator<AlgorithmStep> {
+export function* quickSort(
+  arr: number[],
+  low: number = 0,
+  high: number = arr.length - 1,
+  sorted: number[] = [],
+): Generator<AlgorithmStep> {
   const array = [...arr];
 
-  function* partition(arr: number[], low: number, high: number): Generator<AlgorithmStep, number, unknown> {
+  function* partition(
+    arr: number[],
+    low: number,
+    high: number,
+  ): Generator<AlgorithmStep, number, unknown> {
     const pivot = arr[high];
     let i = low - 1;
 
@@ -169,7 +178,11 @@ export function* quickSort(arr: number[], low: number = 0, high: number = arr.le
     return i + 1;
   }
 
-  function* quickSortHelper(arr: number[], low: number, high: number): Generator<AlgorithmStep> {
+  function* quickSortHelper(
+    arr: number[],
+    low: number,
+    high: number,
+  ): Generator<AlgorithmStep> {
     if (low < high) {
       const pi = yield* partition(arr, low, high);
       sorted.push(pi);
@@ -194,7 +207,11 @@ export function* mergeSort(arr: number[]): Generator<AlgorithmStep> {
   const n = array.length;
   const sorted: number[] = [];
 
-  function* mergeSortHelper(arr: number[], left: number, right: number): Generator<AlgorithmStep> {
+  function* mergeSortHelper(
+    arr: number[],
+    left: number,
+    right: number,
+  ): Generator<AlgorithmStep> {
     if (left < right) {
       const mid = Math.floor((left + right) / 2);
       yield* mergeSortHelper(arr, left, mid);
@@ -203,7 +220,12 @@ export function* mergeSort(arr: number[]): Generator<AlgorithmStep> {
     }
   }
 
-  function* merge(arr: number[], left: number, mid: number, right: number): Generator<AlgorithmStep> {
+  function* merge(
+    arr: number[],
+    left: number,
+    mid: number,
+    right: number,
+  ): Generator<AlgorithmStep> {
     const leftArr = arr.slice(left, mid + 1);
     const rightArr = arr.slice(mid + 1, right + 1);
 
@@ -214,7 +236,9 @@ export function* mergeSort(arr: number[]): Generator<AlgorithmStep> {
       description: `Merging subarrays [${leftArr}] and [${rightArr}]`,
     };
 
-    let i = 0, j = 0, k = left;
+    let i = 0,
+      j = 0,
+      k = left;
 
     while (i < leftArr.length && j < rightArr.length) {
       yield {
@@ -262,7 +286,10 @@ export function* mergeSort(arr: number[]): Generator<AlgorithmStep> {
   };
 }
 
-export function* binarySearch(arr: number[], target: number): Generator<AlgorithmStep> {
+export function* binarySearch(
+  arr: number[],
+  target: number,
+): Generator<AlgorithmStep> {
   const array = [...arr].sort((a, b) => a - b);
   let left = 0;
   let right = array.length - 1;
@@ -319,7 +346,10 @@ export function* binarySearch(arr: number[], target: number): Generator<Algorith
   };
 }
 
-export function* linearSearch(arr: number[], target: number): Generator<AlgorithmStep> {
+export function* linearSearch(
+  arr: number[],
+  target: number,
+): Generator<AlgorithmStep> {
   const array = [...arr];
 
   yield {

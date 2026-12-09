@@ -6,11 +6,15 @@ test.describe("Home Page", () => {
   });
 
   test("should display the main heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: /DSA Study Bot/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /DSA Study Bot/i }),
+    ).toBeVisible();
   });
 
   test("should display the subtitle", async ({ page }) => {
-    await expect(page.getByText(/Get help understanding algorithms/i)).toBeVisible();
+    await expect(
+      page.getByText(/Get help understanding algorithms/i),
+    ).toBeVisible();
   });
 
   test("should have a theme toggle button", async ({ page }) => {
@@ -63,14 +67,18 @@ test.describe("Chat Interaction", () => {
     await expect(sendButton).toBeVisible();
   });
 
-  test("send button should be disabled when input is empty", async ({ page }) => {
+  test("send button should be disabled when input is empty", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const sendButton = page.locator('button[type="submit"]');
     await expect(sendButton).toBeDisabled();
   });
 
-  test("send button should be enabled when input has text", async ({ page }) => {
+  test("send button should be enabled when input has text", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const textarea = page.getByPlaceholder(/How can study bot help you/i);
@@ -82,7 +90,9 @@ test.describe("Chat Interaction", () => {
 });
 
 test.describe("Accessibility", () => {
-  test("should have no accessibility violations on main elements", async ({ page }) => {
+  test("should have no accessibility violations on main elements", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     // Check that main interactive elements are accessible

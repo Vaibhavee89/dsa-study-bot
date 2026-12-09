@@ -8,7 +8,10 @@ import { cn } from "@/lib/utils";
 export function StreakCalendar({ days = 30 }: { days?: number }) {
   const { getStreakCalendar } = useProgress();
 
-  const calendar = useMemo(() => getStreakCalendar(days), [days, getStreakCalendar]);
+  const calendar = useMemo(
+    () => getStreakCalendar(days),
+    [days, getStreakCalendar],
+  );
 
   const getIntensity = (count: number) => {
     if (count === 0) return "bg-muted";
@@ -30,7 +33,7 @@ export function StreakCalendar({ days = 30 }: { days?: number }) {
               key={day.date}
               className={cn(
                 "w-3 h-3 rounded-sm transition-colors",
-                getIntensity(day.count)
+                getIntensity(day.count),
               )}
               title={`${day.date}: ${day.count} problem${day.count !== 1 ? "s" : ""} completed`}
             />

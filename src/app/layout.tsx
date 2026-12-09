@@ -16,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "DSA Study Bot",
-  description: "AI-powered DSA learning assistant - get help understanding algorithms without spoiling solutions",
+  description:
+    "AI-powered DSA learning assistant - get help understanding algorithms without spoiling solutions",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -32,7 +33,11 @@ export const metadata: Metadata = {
       { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
     ],
   },
   other: {

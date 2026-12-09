@@ -21,7 +21,9 @@ export function QuizCard({
   onAnswer,
   selectedAnswer,
 }: QuizCardProps) {
-  const [selected, setSelected] = useState<number | null>(selectedAnswer ?? null);
+  const [selected, setSelected] = useState<number | null>(
+    selectedAnswer ?? null,
+  );
   const hasAnswered = selected !== null;
   const isCorrect = selected === question.correctAnswer;
 
@@ -54,12 +56,16 @@ export function QuizCard({
           <span className="text-sm text-muted-foreground">
             Question {questionNumber} of {totalQuestions}
           </span>
-          <span className={cn(
-            "text-xs px-2 py-1 rounded-full",
-            question.difficulty === "easy" && "bg-green-500/10 text-green-600",
-            question.difficulty === "medium" && "bg-yellow-500/10 text-yellow-600",
-            question.difficulty === "hard" && "bg-red-500/10 text-red-600"
-          )}>
+          <span
+            className={cn(
+              "text-xs px-2 py-1 rounded-full",
+              question.difficulty === "easy" &&
+                "bg-green-500/10 text-green-600",
+              question.difficulty === "medium" &&
+                "bg-yellow-500/10 text-yellow-600",
+              question.difficulty === "hard" && "bg-red-500/10 text-red-600",
+            )}
+          >
             {question.difficulty}
           </span>
         </div>
@@ -74,7 +80,7 @@ export function QuizCard({
               disabled={hasAnswered}
               className={cn(
                 "w-full p-3 text-left rounded-lg border transition-colors flex items-center gap-3",
-                getOptionStyle(index)
+                getOptionStyle(index),
               )}
             >
               <span className="w-6 h-6 rounded-full border flex items-center justify-center text-sm">
@@ -84,18 +90,22 @@ export function QuizCard({
               {hasAnswered && index === question.correctAnswer && (
                 <CheckCircle2 className="h-5 w-5 text-green-500" />
               )}
-              {hasAnswered && index === selected && index !== question.correctAnswer && (
-                <XCircle className="h-5 w-5 text-red-500" />
-              )}
+              {hasAnswered &&
+                index === selected &&
+                index !== question.correctAnswer && (
+                  <XCircle className="h-5 w-5 text-red-500" />
+                )}
             </button>
           ))}
         </div>
 
         {hasAnswered && (
-          <div className={cn(
-            "mt-4 p-4 rounded-lg",
-            isCorrect ? "bg-green-500/10" : "bg-amber-500/10"
-          )}>
+          <div
+            className={cn(
+              "mt-4 p-4 rounded-lg",
+              isCorrect ? "bg-green-500/10" : "bg-amber-500/10",
+            )}
+          >
             <div className="flex items-start gap-2">
               <HelpCircle className="h-5 w-5 mt-0.5 text-muted-foreground" />
               <div>

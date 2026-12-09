@@ -13,7 +13,8 @@ export const flashcards: Flashcard[] = [
   {
     id: "fc-arr-1",
     topic: "arrays",
-    front: "What is the time complexity of inserting at the end of a dynamic array (amortized)?",
+    front:
+      "What is the time complexity of inserting at the end of a dynamic array (amortized)?",
     back: "O(1) amortized. Occasionally O(n) when resizing is needed, but averaged over many insertions it's constant.",
     difficulty: "easy",
   },
@@ -210,7 +211,10 @@ export function getFlashcardsByTopic(topic: TopicSlug): Flashcard[] {
   return flashcards.filter((f) => f.topic === topic);
 }
 
-export function getRandomFlashcards(count: number = 10, topic?: TopicSlug): Flashcard[] {
+export function getRandomFlashcards(
+  count: number = 10,
+  topic?: TopicSlug,
+): Flashcard[] {
   const pool = topic ? getFlashcardsByTopic(topic) : flashcards;
   const shuffled = [...pool].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, Math.min(count, shuffled.length));

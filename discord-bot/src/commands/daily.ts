@@ -1,4 +1,8 @@
-import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction } from "discord.js";
+import {
+  SlashCommandBuilder,
+  EmbedBuilder,
+  ChatInputCommandInteraction,
+} from "discord.js";
 import { getDailyProblem } from "../data/problems";
 
 export const data = new SlashCommandBuilder()
@@ -19,9 +23,16 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setDescription(problem.description)
     .setColor(difficultyColors[problem.difficulty])
     .addFields(
-      { name: "Difficulty", value: problem.difficulty.toUpperCase(), inline: true },
+      {
+        name: "Difficulty",
+        value: problem.difficulty.toUpperCase(),
+        inline: true,
+      },
       { name: "Topics", value: problem.topics.join(", "), inline: true },
-      { name: "💡 Need a hint?", value: "Use `/hint` to get progressive hints!" }
+      {
+        name: "💡 Need a hint?",
+        value: "Use `/hint` to get progressive hints!",
+      },
     )
     .setFooter({ text: "DSA Study Bot • Good luck!" })
     .setTimestamp();
