@@ -4,7 +4,7 @@
 
 ## Demo
 
-![DSA Study Bot demo: asking for hints, quiz, flashcards, algorithm visualizer and dashboard](docs/demo.gif)
+![DSA Study Bot demo: study plan, quiz, algorithm visualizer, dark mode and settings](docs/demo.gif)
 
 > The demo shows the chat reply from a canned response, since it was recorded without a Groq API key.
 
