@@ -8,7 +8,6 @@ import {
   Layers,
   ChevronLeft,
   ChevronRight,
-  X,
   BarChart3,
   Compass,
 } from "lucide-react";
@@ -21,8 +20,15 @@ import { TopicProgress } from "@/components/progress/TopicProgress";
 import { DailyChallenge } from "@/components/daily/DailyChallenge";
 import { QuizModal } from "@/components/quiz/QuizModal";
 import { FlashcardDeck } from "@/components/flashcards/FlashcardDeck";
+import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
 import { ArrayVisualizer } from "@/components/visualizer";
+
+const TABS = [
+  { id: "progress", label: "Progress" },
+  { id: "study", label: "Study" },
+  { id: "visualize", label: "Visualize" },
+] as const;
 
 interface StudySidebarProps {
   onSelectProblem?: (problem: string) => void;
@@ -36,9 +42,8 @@ export function StudySidebar({
   const [isOpen, setIsOpen] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
   const [showFlashcards, setShowFlashcards] = useState(false);
-  const [activeTab, setActiveTab] = useState<
-    "progress" | "study" | "visualize"
-  >("progress");
+  const [activeTab, setActiveTab] =
+    useState<(typeof TABS)[number]["id"]>("progress");
 
   return (
     <>
@@ -61,48 +66,48 @@ export function StudySidebar({
       </Button>
 
       {/* Sidebar */}
-      <div
+      <aside
+        aria-label="Study tools"
         className={cn(
-          "fixed top-0 left-0 h-full w-[320px] bg-background border-r z-40 transition-transform duration-300 overflow-y-auto",
+          "fixed left-0 top-0 z-40 h-full w-[320px] overflow-y-auto border-r border-outline-variant bg-background transition-transform duration-300",
           isOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="p-4 space-y-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Study Tools</h2>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/dashboard">
-                <BarChart3 className="h-4 w-4" />
-              </Link>
-            </Button>
+        <div className="space-y-4 p-4">
+          <div className="flex items-center justify-between pt-1">
+            <h2 className="text-title font-semibold">Study Tools</h2>
+            <Link
+              href="/dashboard"
+              aria-label="Open analytics dashboard"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-container-high hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <BarChart3 className="h-[18px] w-[18px]" />
+            </Link>
           </div>
 
-          {/* Tab Buttons */}
-          <div className="flex gap-1 mb-4">
-            <Button
-              variant={activeTab === "progress" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs px-2"
-              onClick={() => setActiveTab("progress")}
-            >
-              Progress
-            </Button>
-            <Button
-              variant={activeTab === "study" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs px-2"
-              onClick={() => setActiveTab("study")}
-            >
-              Study
-            </Button>
-            <Button
-              variant={activeTab === "visualize" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs px-2"
-              onClick={() => setActiveTab("visualize")}
-            >
-              Visualize
-            </Button>
+          {/* Segmented tabs */}
+          <div
+            role="tablist"
+            aria-label="Study tools sections"
+            className="flex gap-1 rounded-lg bg-surface-container-high p-1"
+          >
+            {TABS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === id}
+                onClick={() => setActiveTab(id)}
+                className={cn(
+                  "flex-1 rounded-md px-2 py-1.5 text-label font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  activeTab === id
+                    ? "bg-card text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           {activeTab === "progress" && (
@@ -116,7 +121,6 @@ export function StudySidebar({
 
           {activeTab === "study" && (
             <div className="space-y-4">
-              {/* Daily Challenge */}
               <DailyChallenge
                 onSelectProblem={(problem) => {
                   onSelectProblem?.(problem);
@@ -124,10 +128,9 @@ export function StudySidebar({
                 }}
               />
 
-              {/* Quick Actions */}
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-lg">Quick Practice</CardTitle>
+                <CardHeader>
+                  <CardTitle>Quick Practice</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {onBuildPlan && (
@@ -138,7 +141,7 @@ export function StudySidebar({
                         setIsOpen(false);
                       }}
                     >
-                      <Compass className="h-4 w-4 mr-2" />
+                      <Compass className="mr-2 h-4 w-4" />
                       Build my Study Plan
                     </Button>
                   )}
@@ -147,7 +150,7 @@ export function StudySidebar({
                     className="w-full justify-start"
                     onClick={() => setShowQuiz(true)}
                   >
-                    <Brain className="h-4 w-4 mr-2" />
+                    <Brain className="mr-2 h-4 w-4" />
                     Take a Quiz
                   </Button>
                   <Button
@@ -155,7 +158,7 @@ export function StudySidebar({
                     className="w-full justify-start"
                     onClick={() => setShowFlashcards(true)}
                   >
-                    <Layers className="h-4 w-4 mr-2" />
+                    <Layers className="mr-2 h-4 w-4" />
                     Review Flashcards
                   </Button>
                   <Button
@@ -168,7 +171,7 @@ export function StudySidebar({
                       setIsOpen(false);
                     }}
                   >
-                    <BookOpen className="h-4 w-4 mr-2" />
+                    <BookOpen className="mr-2 h-4 w-4" />
                     Random Problem
                   </Button>
                 </CardContent>
@@ -182,7 +185,7 @@ export function StudySidebar({
             </div>
           )}
         </div>
-      </div>
+      </aside>
 
       {/* Quiz Modal */}
       <QuizModal
@@ -193,30 +196,9 @@ export function StudySidebar({
 
       {/* Flashcards Modal */}
       {showFlashcards && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div
-            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-            onClick={() => setShowFlashcards(false)}
-          />
-          <div className="relative w-full max-w-lg mx-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-2 top-2 z-10"
-              onClick={() => setShowFlashcards(false)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-            <Card>
-              <CardHeader>
-                <CardTitle>DSA Flashcards</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <FlashcardDeck count={10} />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+        <Modal title="DSA Flashcards" onClose={() => setShowFlashcards(false)}>
+          <FlashcardDeck count={10} />
+        </Modal>
       )}
     </>
   );

@@ -13,11 +13,11 @@ export function TopicProgress() {
   if (stats.length === 0) {
     return (
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-lg">Topic Progress</CardTitle>
+        <CardHeader>
+          <CardTitle>Topic Progress</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[14px] leading-[22px] text-muted-foreground">
             Start solving problems to see your progress by topic!
           </p>
         </CardContent>
@@ -27,8 +27,8 @@ export function TopicProgress() {
 
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Topic Progress</CardTitle>
+      <CardHeader>
+        <CardTitle>Topic Progress</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {stats.slice(0, 5).map((stat) => {
@@ -36,17 +36,17 @@ export function TopicProgress() {
           return (
             <div key={stat.topic}>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-medium flex items-center gap-2">
+                <span className="flex items-center gap-2 text-label font-medium">
                   <span>{topic?.icon || "📚"}</span>
                   {topic?.name || stat.topic}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-mono-sm text-muted-foreground tabular">
                   {stat.completed}/{stat.attempted}
                 </span>
               </div>
-              <div className="h-2 bg-muted rounded-full overflow-hidden">
+              <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
                 <div
-                  className="h-full bg-primary transition-all"
+                  className="h-full rounded-full bg-primary transition-all"
                   style={{ width: `${stat.percentage}%` }}
                 />
               </div>

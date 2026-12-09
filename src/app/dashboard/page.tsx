@@ -2,19 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Flame,
-  Target,
-  Trophy,
-  TrendingUp,
-  Calendar,
-  BookOpen,
-  Brain,
-  Clock,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, Flame, Target, Trophy, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HEAT, HeatLegend } from "@/components/progress/heat";
+import {
+  DIFFICULTY_BADGE,
+  DIFFICULTY_FILL,
+  DIFFICULTY_TEXT,
+} from "@/lib/difficulty-style";
+import { cn } from "@/lib/utils";
 import { useProgress } from "@/hooks/useProgress";
 import { problems, topics } from "@/data";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -31,7 +27,7 @@ export default function DashboardPage() {
 
   if (!mounted || isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="animate-pulse text-muted-foreground">
           Loading dashboard...
         </div>
@@ -88,127 +84,118 @@ export default function DashboardPage() {
         .slice(0, 5)
     : [];
 
+  const overallPercent =
+    totalProblems > 0
+      ? Math.round(
+          ((progress?.totalProblemsCompleted || 0) / totalProblems) * 100,
+        )
+      : 0;
+
+  const stats = [
+    {
+      icon: Flame,
+      value: progress?.dayStreak || 0,
+      label: "Day Streak",
+      tone: "bg-warning/15 text-warning",
+    },
+    {
+      icon: Target,
+      value: progress?.totalProblemsAttempted || 0,
+      label: "Attempted",
+      tone: "bg-primary/10 text-primary",
+    },
+    {
+      icon: Trophy,
+      value: progress?.totalProblemsCompleted || 0,
+      label: "Completed",
+      tone: "bg-success/15 text-success",
+    },
+    {
+      icon: TrendingUp,
+      value: `${completionRate}%`,
+      label: "Success Rate",
+      tone: "bg-surface-container-highest text-muted-foreground",
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/">
-                <ArrowLeft className="h-5 w-5" />
-              </Link>
-            </Button>
-            <h1 className="text-xl font-bold">Analytics Dashboard</h1>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b border-outline-variant bg-background">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between px-6 py-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Back to chat"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-container-high hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <h1 className="text-title font-semibold">Analytics Dashboard</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 space-y-8">
-        {/* Overview Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-orange-500/10 rounded-lg">
-                <Flame className="h-6 w-6 text-orange-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{progress?.dayStreak || 0}</p>
-                <p className="text-xs text-muted-foreground">Day Streak</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-blue-500/10 rounded-lg">
-                <Target className="h-6 w-6 text-blue-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">
-                  {progress?.totalProblemsAttempted || 0}
-                </p>
-                <p className="text-xs text-muted-foreground">Attempted</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-green-500/10 rounded-lg">
-                <Trophy className="h-6 w-6 text-green-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">
-                  {progress?.totalProblemsCompleted || 0}
-                </p>
-                <p className="text-xs text-muted-foreground">Completed</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-purple-500/10 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-purple-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{completionRate}%</p>
-                <p className="text-xs text-muted-foreground">Success Rate</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      <main className="mx-auto w-full max-w-[1280px] space-y-6 px-6 py-6">
+        <section
+          aria-label="Key metrics"
+          className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+        >
+          {stats.map(({ icon: Icon, value, label, tone }) => (
+            <Card key={label}>
+              <CardContent className="flex items-center gap-4">
+                <span
+                  className={cn(
+                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg",
+                    tone,
+                  )}
+                >
+                  <Icon className="h-[22px] w-[22px]" />
+                </span>
+                <div>
+                  <p className="text-headline font-bold tabular leading-tight">
+                    {value}
+                  </p>
+                  <p className="text-label text-muted-foreground">{label}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </section>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Activity Calendar */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                30-Day Activity
-              </CardTitle>
+        <section className="grid gap-6 lg:grid-cols-2">
+          <Card className="py-6">
+            <CardHeader className="px-6">
+              <div className="flex items-center justify-between">
+                <CardTitle>30-Day Activity</CardTitle>
+                <HeatLegend />
+              </div>
             </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-1">
+            <CardContent className="px-6">
+              <div
+                role="grid"
+                aria-label="30-day activity heatmap"
+                className="grid grid-cols-10 gap-2"
+              >
                 {calendar.map((day) => (
                   <div
                     key={day.date}
-                    className={`w-4 h-4 rounded-sm transition-colors ${
-                      day.count === 0
-                        ? "bg-muted"
-                        : day.count === 1
-                          ? "bg-green-200 dark:bg-green-900"
-                          : day.count === 2
-                            ? "bg-green-400 dark:bg-green-700"
-                            : "bg-green-600 dark:bg-green-500"
-                    }`}
+                    className={cn(
+                      "aspect-square rounded transition-colors",
+                      HEAT[Math.min(Math.max(day.count, 0), 3)],
+                    )}
                     title={`${day.date}: ${day.count} completed`}
                   />
                 ))}
               </div>
-              <div className="flex items-center justify-end gap-2 mt-3 text-xs text-muted-foreground">
-                <span>Less</span>
-                <div className="flex gap-1">
-                  <div className="w-3 h-3 rounded-sm bg-muted" />
-                  <div className="w-3 h-3 rounded-sm bg-green-200 dark:bg-green-900" />
-                  <div className="w-3 h-3 rounded-sm bg-green-400 dark:bg-green-700" />
-                  <div className="w-3 h-3 rounded-sm bg-green-600 dark:bg-green-500" />
-                </div>
-                <span>More</span>
-              </div>
             </CardContent>
           </Card>
 
-          {/* Difficulty Breakdown */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Brain className="h-5 w-5" />
-                Difficulty Progress
-              </CardTitle>
+          <Card className="py-6">
+            <CardHeader className="px-6">
+              <CardTitle>Difficulty Progress</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 px-6">
               {(["easy", "medium", "hard"] as const).map((diff) => {
                 const data = difficultyBreakdown[diff];
                 const percentage =
@@ -217,31 +204,30 @@ export default function DashboardPage() {
                     : 0;
                 return (
                   <div key={diff}>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-label font-medium capitalize">
+                          {diff}
+                        </span>
+                        <span className="text-mono-sm text-muted-foreground tabular">
+                          {data.completed}/{data.total}
+                        </span>
+                      </div>
                       <span
-                        className={`text-sm font-medium capitalize ${
-                          diff === "easy"
-                            ? "text-green-600"
-                            : diff === "medium"
-                              ? "text-yellow-600"
-                              : "text-red-600"
-                        }`}
+                        className={cn(
+                          "text-mono-sm tabular",
+                          DIFFICULTY_TEXT[diff],
+                        )}
                       >
-                        {diff}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {data.completed}/{data.total} ({percentage}%)
+                        {percentage}%
                       </span>
                     </div>
-                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                    <div className="h-2.5 overflow-hidden rounded-full bg-surface-container-high">
                       <div
-                        className={`h-full transition-all ${
-                          diff === "easy"
-                            ? "bg-green-500"
-                            : diff === "medium"
-                              ? "bg-yellow-500"
-                              : "bg-red-500"
-                        }`}
+                        className={cn(
+                          "h-full rounded-full transition-all",
+                          DIFFICULTY_FILL[diff],
+                        )}
                         style={{ width: `${percentage}%` }}
                       />
                     </div>
@@ -250,38 +236,36 @@ export default function DashboardPage() {
               })}
             </CardContent>
           </Card>
+        </section>
 
-          {/* Topic Progress */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <BookOpen className="h-5 w-5" />
-                Topic Progress
-              </CardTitle>
+        <section className="grid gap-6 lg:grid-cols-2">
+          <Card className="py-6">
+            <CardHeader className="px-6">
+              <CardTitle>Topic Progress</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-6">
               {topicStats.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-[14px] leading-[22px] text-muted-foreground">
                   Start solving problems to see topic progress!
                 </p>
               ) : (
-                <div className="space-y-3 max-h-64 overflow-y-auto">
+                <div className="max-h-64 space-y-4 overflow-y-auto">
                   {topicStats.map((stat) => {
                     const topic = topics.find((t) => t.slug === stat.topic);
                     return (
                       <div key={stat.topic}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium flex items-center gap-2">
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <span className="flex items-center gap-2 text-label font-medium">
                             <span>{topic?.icon || "📚"}</span>
                             {topic?.name || stat.topic}
                           </span>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-mono-sm text-muted-foreground tabular">
                             {stat.completed}/{stat.attempted}
                           </span>
                         </div>
-                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
                           <div
-                            className="h-full bg-primary transition-all"
+                            className="h-full rounded-full bg-primary transition-all"
                             style={{ width: `${stat.percentage}%` }}
                           />
                         </div>
@@ -293,107 +277,86 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Recent Activity */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                Recent Activity
-              </CardTitle>
+          <Card className="py-6">
+            <CardHeader className="px-6">
+              <CardTitle>Recent Activity</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-6">
               {recentActivity.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-[14px] leading-[22px] text-muted-foreground">
                   No recent activity yet. Start practicing!
                 </p>
               ) : (
-                <div className="space-y-3">
+                <ul className="divide-y divide-outline-variant">
                   {recentActivity.map((activity) => {
                     const problem = problems.find(
                       (p) => p.id === activity.problemId,
                     );
                     return (
-                      <div
+                      <li
                         key={activity.problemId}
-                        className="flex items-center justify-between"
+                        className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                       >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-label font-medium">
                             {problem?.title || activity.problemId}
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-mono-sm text-muted-foreground">
                             {activity.lastAttempted}
                           </p>
                         </div>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full ${
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-label-sm font-semibold capitalize",
                             activity.status === "completed"
-                              ? "bg-green-500/10 text-green-600"
-                              : "bg-yellow-500/10 text-yellow-600"
-                          }`}
+                              ? DIFFICULTY_BADGE.easy
+                              : DIFFICULTY_BADGE.medium,
+                          )}
                         >
                           {activity.status}
                         </span>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
             </CardContent>
           </Card>
-        </div>
+        </section>
 
-        {/* LeetCode Account */}
-        <div className="max-w-md">
-          <LeetCodeLink />
-        </div>
-
-        {/* Overall Progress */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Overall Progress</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-4">
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">
-                    Problems Completed
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {progress?.totalProblemsCompleted || 0} / {totalProblems}
-                  </span>
+        <section className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-1">
+            <LeetCodeLink />
+          </div>
+          <Card className="py-6 lg:col-span-2">
+            <CardHeader className="px-6">
+              <CardTitle>Overall Progress</CardTitle>
+            </CardHeader>
+            <CardContent className="px-6">
+              <div className="flex items-center gap-6">
+                <div className="flex-1">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-label font-medium">
+                      Problems Completed
+                    </span>
+                    <span className="text-mono-sm text-muted-foreground tabular">
+                      {progress?.totalProblemsCompleted || 0} / {totalProblems}
+                    </span>
+                  </div>
+                  <div className="h-3 overflow-hidden rounded-full bg-surface-container-high">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all"
+                      style={{ width: `${overallPercent}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-3 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all"
-                    style={{
-                      width: `${
-                        totalProblems > 0
-                          ? Math.round(
-                              ((progress?.totalProblemsCompleted || 0) /
-                                totalProblems) *
-                                100,
-                            )
-                          : 0
-                      }%`,
-                    }}
-                  />
+                <div className="text-display-mobile font-bold tabular text-primary">
+                  {overallPercent}%
                 </div>
               </div>
-              <div className="text-3xl font-bold text-primary">
-                {totalProblems > 0
-                  ? Math.round(
-                      ((progress?.totalProblemsCompleted || 0) /
-                        totalProblems) *
-                        100,
-                    )
-                  : 0}
-                %
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </section>
       </main>
     </div>
   );

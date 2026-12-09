@@ -6,13 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getDailyProblem } from "@/data";
 import { useProblemProgress } from "@/hooks/useProgress";
+import { DIFFICULTY_BADGE } from "@/lib/difficulty-style";
 import { cn } from "@/lib/utils";
-
-const difficultyColors = {
-  easy: "text-green-500 bg-green-500/10",
-  medium: "text-yellow-500 bg-yellow-500/10",
-  hard: "text-red-500 bg-red-500/10",
-};
 
 export function DailyChallenge({
   onSelectProblem,
@@ -31,40 +26,43 @@ export function DailyChallenge({
   };
 
   return (
-    <Card className="border-2 border-primary/20">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg flex items-center gap-2">
+    <Card className="border-primary/30 bg-primary/5">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
           <Calendar className="h-5 w-5 text-primary" />
           Daily Challenge
           {isCompleted && (
-            <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto" />
+            <CheckCircle2 className="ml-auto h-4 w-4 text-success" />
           )}
           {isInProgress && !isCompleted && (
-            <Clock className="h-4 w-4 text-yellow-500 ml-auto" />
+            <Clock className="ml-auto h-4 w-4 text-warning" />
           )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-semibold">{dailyProblem.title}</h3>
+            <h3 className="text-[15px] font-semibold">{dailyProblem.title}</h3>
             <span
               className={cn(
-                "text-xs px-2 py-0.5 rounded-full capitalize",
-                difficultyColors[dailyProblem.difficulty],
+                "rounded-full px-2.5 py-0.5 text-label-sm font-semibold capitalize",
+                DIFFICULTY_BADGE[dailyProblem.difficulty],
               )}
             >
               {dailyProblem.difficulty}
             </span>
           </div>
-          <p className="text-sm text-muted-foreground line-clamp-2">
+          <p className="line-clamp-2 text-[14px] leading-[22px] text-muted-foreground">
             {dailyProblem.description}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-1">
           {dailyProblem.topics.slice(0, 3).map((topic) => (
-            <span key={topic} className="text-xs bg-muted px-2 py-0.5 rounded">
+            <span
+              key={topic}
+              className="rounded-md bg-surface-container-high px-2 py-0.5 text-label-sm text-muted-foreground"
+            >
               {topic}
             </span>
           ))}

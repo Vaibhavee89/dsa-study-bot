@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 import { QuizCard } from "./QuizCard";
 import { QuizResults } from "./QuizResults";
 import { getRandomQuiz, calculateScore, QuizQuestion } from "@/data/quizzes";
@@ -83,63 +84,48 @@ export function QuizModal({
   const score = showResults ? calculateScore(answers, questions) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div
-        className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-        onClick={handleClose}
-      />
-      <div className="relative w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute right-2 top-2 z-10"
-          onClick={handleClose}
-        >
-          <X className="h-4 w-4" />
-        </Button>
-
-        {showResults && score ? (
-          <QuizResults
-            correct={score.correct}
-            total={score.total}
-            percentage={score.percentage}
-            onRetry={handleRetry}
-            onClose={handleClose}
+    <Modal title="Quick Quiz" onClose={handleClose}>
+      {showResults && score ? (
+        <QuizResults
+          correct={score.correct}
+          total={score.total}
+          percentage={score.percentage}
+          onRetry={handleRetry}
+          onClose={handleClose}
+        />
+      ) : currentQuestion ? (
+        <div className="space-y-6">
+          <QuizCard
+            key={currentIndex}
+            question={currentQuestion}
+            questionNumber={currentIndex + 1}
+            totalQuestions={questions.length}
+            onAnswer={handleAnswer}
+            selectedAnswer={answers[currentIndex]}
           />
-        ) : currentQuestion ? (
-          <div className="space-y-4">
-            <QuizCard
-              key={currentIndex}
-              question={currentQuestion}
-              questionNumber={currentIndex + 1}
-              totalQuestions={questions.length}
-              onAnswer={handleAnswer}
-              selectedAnswer={answers[currentIndex]}
-            />
 
-            <div className="flex justify-between">
-              <Button
-                variant="outline"
-                onClick={handlePrev}
-                disabled={currentIndex === 0}
-              >
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Previous
-              </Button>
-              <Button onClick={handleNext} disabled={!hasAnsweredCurrent}>
-                {currentIndex === questions.length - 1 ? "See Results" : "Next"}
-                {currentIndex < questions.length - 1 && (
-                  <ChevronRight className="h-4 w-4 ml-1" />
-                )}
-              </Button>
-            </div>
+          <div className="flex justify-between">
+            <Button
+              variant="outline"
+              onClick={handlePrev}
+              disabled={currentIndex === 0}
+            >
+              <ChevronLeft className="mr-1 h-4 w-4" />
+              Previous
+            </Button>
+            <Button onClick={handleNext} disabled={!hasAnsweredCurrent}>
+              {currentIndex === questions.length - 1 ? "See Results" : "Next"}
+              {currentIndex < questions.length - 1 && (
+                <ChevronRight className="ml-1 h-4 w-4" />
+              )}
+            </Button>
           </div>
-        ) : (
-          <div className="p-8 text-center text-muted-foreground">
-            Loading quiz...
-          </div>
-        )}
-      </div>
-    </div>
+        </div>
+      ) : (
+        <div className="p-8 text-center text-muted-foreground">
+          Loading quiz...
+        </div>
+      )}
+    </Modal>
   );
 }
