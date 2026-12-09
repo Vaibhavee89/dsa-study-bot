@@ -12,6 +12,13 @@ import {
 import { getLearnerContextForChat } from "@/lib/coach-context";
 import { getPreferences } from "@/lib/preferences";
 import { CHAT_ERROR_MESSAGE, streamChat } from "@/lib/chat-client";
+import {
+  deleteConversation,
+  getConversation,
+  getConversations,
+  newConversationId,
+  saveConversation,
+} from "@/lib/chat-history";
 
 const STUDY_PLAN_PROMPT =
   "Analyze my progress and LeetCode activity. What is my current level, what are my strengths and gaps, and what should I work on next? Build me a study plan with the next problems I should pick up.";
@@ -52,6 +59,8 @@ export default function Page() {
   const [messages, setMessages] = useState<ChatMessageData[]>([GREETING]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  // The saved conversation being shown; null until the first message is sent.
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -68,6 +77,26 @@ export default function Page() {
     if (!isLoading) inputRef.current?.focus();
   }, [isLoading]);
 
+  // Pick up where the learner left off: reopen the most recent chat. This
+  // runs after hydration so the server-rendered greeting still matches.
+  useEffect(() => {
+    const latest = getConversations()[0];
+    if (!latest) return;
+    setMessages([GREETING, ...latest.messages]);
+    setActiveChatId(latest.id);
+  }, []);
+
+  // Autosave. While a reply streams, save only when a message is added, not on
+  // every chunk; the finished reply is saved when loading ends.
+  useEffect(() => {
+    if (!activeChatId || messages.length <= 1) return;
+    if (isLoading && messages.at(-1)?.role === "assistant") return;
+    saveConversation(
+      activeChatId,
+      messages.filter((m) => m.id !== GREETING.id),
+    );
+  }, [messages, isLoading, activeChatId]);
+
   const sendPrompt = async (text: string) => {
     const content = text.trim();
     if (!content || isLoading) return;
@@ -77,6 +106,7 @@ export default function Page() {
       role: "user",
       content,
     };
+    if (!activeChatId) setActiveChatId(newConversationId());
     setMessages((prev) => [...prev, userMessage]);
     setInputValue("");
     setIsLoading(true);
@@ -132,9 +162,24 @@ export default function Page() {
     setIsLoading(false);
   };
 
+  // Starting over keeps the old conversation saved in the history.
   const handleReset = () => {
     setMessages([GREETING]);
+    setActiveChatId(null);
     setInputValue("");
+  };
+
+  const handleSelectChat = (id: string) => {
+    const chat = getConversation(id);
+    if (!chat || isLoading) return;
+    setMessages([GREETING, ...chat.messages]);
+    setActiveChatId(chat.id);
+    setInputValue("");
+  };
+
+  const handleDeleteChat = (id: string) => {
+    deleteConversation(id);
+    if (id === activeChatId) handleReset();
   };
 
   return (
@@ -146,6 +191,13 @@ export default function Page() {
           inputRef.current?.focus();
         }}
         onBuildPlan={() => sendPrompt(STUDY_PLAN_PROMPT)}
+        chats={{
+          activeId: activeChatId,
+          disabled: isLoading,
+          onSelect: handleSelectChat,
+          onDelete: handleDeleteChat,
+          onNew: handleReset,
+        }}
       />
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 pb-56 pt-8">
