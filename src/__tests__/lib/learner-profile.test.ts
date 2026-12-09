@@ -188,6 +188,24 @@ describe("buildLearnerProfile", () => {
     );
   });
 
+  it("orders recommendations by the stretch setting", () => {
+    const wide = [
+      problem("hard-window", "hard", ["sliding-window"]),
+      problem("easy-window", "easy", ["sliding-window"]),
+      problem("medium-window", "medium", ["sliding-window"]),
+    ];
+    const ids = (stretch: "balanced" | "medium-stretch" | "hard-prep") =>
+      buildLearnerProfile({
+        ...input(),
+        problems: wide,
+        stretch,
+      }).recommendations.map((r) => r.id);
+
+    expect(ids("medium-stretch")[0]).toBe("medium-window");
+    expect(ids("hard-prep")[0]).toBe("hard-window");
+    expect(ids("hard-prep").at(-1)).toBe("easy-window");
+  });
+
   it("works with app progress only", () => {
     const profile = buildLearnerProfile({ ...input(), stats: null });
     expect(profile.hasLeetCode).toBe(false);
