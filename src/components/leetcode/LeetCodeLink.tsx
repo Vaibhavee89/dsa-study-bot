@@ -20,8 +20,8 @@ export function LeetCodeLink() {
   if (!username) {
     return (
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
             <Link2 className="h-4 w-4" />
             Link LeetCode
           </CardTitle>
@@ -44,11 +44,11 @@ export function LeetCodeLink() {
               {loading ? "Checking..." : "Link account"}
             </Button>
             {error && (
-              <p role="alert" className="text-xs text-destructive">
+              <p role="alert" className="text-label-sm text-destructive">
                 {error}
               </p>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-label-sm text-muted-foreground">
               Only your public profile stats are read. No password needed, and
               the username is stored in this browser only.
             </p>
@@ -60,8 +60,8 @@ export function LeetCodeLink() {
 
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center justify-between text-lg">
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
           <a
             href={`https://leetcode.com/u/${username}/`}
             target="_blank"
@@ -98,24 +98,24 @@ export function LeetCodeLink() {
       </CardHeader>
       <CardContent className="space-y-3">
         {error && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="text-label-sm text-destructive">
             {error}
           </p>
         )}
         {stats && (
           <>
             <div className="flex items-baseline justify-between">
-              <span className="text-3xl font-bold tabular">
+              <span className="text-display-mobile font-bold tabular">
                 {stats.solved.all}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-label-sm text-muted-foreground">
                 solved
                 {stats.ranking
                   ? ` · rank #${stats.ranking.toLocaleString()}`
                   : ""}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="grid grid-cols-3 gap-2 text-center text-label-sm">
               <div>
                 <div className="font-semibold text-success tabular">
                   {stats.solved.easy}
@@ -135,28 +135,30 @@ export function LeetCodeLink() {
                 Hard
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-label-sm text-muted-foreground">
               {stats.streak}-day streak · {stats.totalActiveDays} active days
             </p>
             {sync && (
               <p
                 data-testid="leetcode-sync-result"
-                className="rounded-md bg-muted px-2 py-1.5 text-xs"
+                className="rounded-md bg-surface-container-high px-2 py-1.5 text-label-sm"
               >
                 {describeSync(sync)}
               </p>
             )}
             {syncError && (
-              <p className="text-xs text-destructive">
+              <p className="text-label-sm text-destructive">
                 Couldn&apos;t sync solved problems: {syncError}
               </p>
             )}
           </>
         )}
         {!account.statsReady && !error && (
-          <p className="text-xs text-muted-foreground">Loading stats...</p>
+          <p className="text-label-sm text-muted-foreground">
+            Loading stats...
+          </p>
         )}
-        <label className="flex items-start gap-2 border-t pt-3 text-xs">
+        <label className="flex items-start gap-2 border-t border-outline-variant pt-3 text-label-sm">
           <input
             type="checkbox"
             className="mt-0.5 accent-primary"

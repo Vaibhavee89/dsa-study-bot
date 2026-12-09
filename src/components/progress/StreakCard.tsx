@@ -10,48 +10,54 @@ export function StreakCard() {
   if (isLoading || !progress) {
     return (
       <Card>
-        <CardContent className="p-6">
-          <div className="animate-pulse h-20 bg-muted rounded" />
+        <CardContent>
+          <div className="h-20 animate-pulse rounded-lg bg-surface-container-high" />
         </CardContent>
       </Card>
     );
   }
 
+  const stats = [
+    {
+      icon: Flame,
+      value: progress.dayStreak,
+      label: "Day Streak",
+      tone: "bg-warning/15 text-warning",
+    },
+    {
+      icon: Target,
+      value: progress.totalProblemsAttempted,
+      label: "Attempted",
+      tone: "bg-primary/10 text-primary",
+    },
+    {
+      icon: Trophy,
+      value: progress.totalProblemsCompleted,
+      label: "Completed",
+      tone: "bg-success/15 text-success",
+    },
+  ];
+
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Flame className="h-5 w-5 text-orange-500" />
-          Your Progress
-        </CardTitle>
+      <CardHeader>
+        <CardTitle>Your Progress</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 gap-4">
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-1">
-              <Flame className="h-6 w-6 text-orange-500" />
+        <div className="grid grid-cols-3 gap-3">
+          {stats.map(({ icon: Icon, value, label, tone }) => (
+            <div key={label} className="flex flex-col items-center gap-1">
+              <span
+                className={`flex h-9 w-9 items-center justify-center rounded-lg ${tone}`}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
+              <div className="text-headline font-bold tabular leading-tight">
+                {value}
+              </div>
+              <div className="text-label-sm text-muted-foreground">{label}</div>
             </div>
-            <div className="text-2xl font-bold">{progress.dayStreak}</div>
-            <div className="text-xs text-muted-foreground">Day Streak</div>
-          </div>
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-1">
-              <Target className="h-6 w-6 text-blue-500" />
-            </div>
-            <div className="text-2xl font-bold">
-              {progress.totalProblemsAttempted}
-            </div>
-            <div className="text-xs text-muted-foreground">Attempted</div>
-          </div>
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-1">
-              <Trophy className="h-6 w-6 text-yellow-500" />
-            </div>
-            <div className="text-2xl font-bold">
-              {progress.totalProblemsCompleted}
-            </div>
-            <div className="text-xs text-muted-foreground">Completed</div>
-          </div>
+          ))}
         </div>
       </CardContent>
     </Card>

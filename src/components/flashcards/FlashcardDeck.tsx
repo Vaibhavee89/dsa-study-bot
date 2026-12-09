@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getRandomFlashcards, Flashcard } from "@/data/flashcards";
 import { TopicSlug } from "@/data/types";
+import { DIFFICULTY_BADGE } from "@/lib/difficulty-style";
 import { cn } from "@/lib/utils";
 
 interface FlashcardDeckProps {
@@ -63,13 +63,13 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
     <div className="space-y-4">
       {/* Progress bar */}
       <div className="flex items-center gap-4">
-        <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-container-high">
           <div
-            className="h-full bg-primary transition-all"
+            className="h-full rounded-full bg-primary transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="text-sm text-muted-foreground">
+        <span className="text-label text-muted-foreground tabular">
           {currentIndex + 1} / {cards.length}
         </span>
       </div>
@@ -86,46 +86,37 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
           )}
         >
           {/* Front */}
-          <Card
+          <div
             className={cn(
-              "absolute inset-0 backface-hidden",
+              "absolute inset-0 backface-hidden flex flex-col items-center justify-center rounded-xl border border-outline-variant bg-surface-container-low p-6 text-center",
               isFlipped && "invisible",
             )}
           >
-            <CardContent className="h-full flex flex-col items-center justify-center p-6 text-center">
-              <span
-                className={cn(
-                  "text-xs px-2 py-1 rounded-full mb-4",
-                  currentCard.difficulty === "easy" &&
-                    "bg-green-500/10 text-green-600",
-                  currentCard.difficulty === "medium" &&
-                    "bg-yellow-500/10 text-yellow-600",
-                  currentCard.difficulty === "hard" &&
-                    "bg-red-500/10 text-red-600",
-                )}
-              >
-                {currentCard.topic}
-              </span>
-              <p className="text-lg font-medium">{currentCard.front}</p>
-              <p className="text-sm text-muted-foreground mt-4">
-                Click to reveal answer
-              </p>
-            </CardContent>
-          </Card>
+            <span
+              className={cn(
+                "mb-4 rounded-full px-2.5 py-0.5 text-label-sm font-semibold",
+                DIFFICULTY_BADGE[currentCard.difficulty],
+              )}
+            >
+              {currentCard.topic}
+            </span>
+            <p className="text-title font-semibold">{currentCard.front}</p>
+            <p className="mt-4 text-label text-muted-foreground">
+              Click to reveal answer
+            </p>
+          </div>
 
           {/* Back */}
-          <Card
+          <div
             className={cn(
-              "absolute inset-0 backface-hidden rotate-y-180",
+              "absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center overflow-y-auto rounded-xl border border-primary/30 bg-surface-container p-6 text-center",
               !isFlipped && "invisible",
             )}
           >
-            <CardContent className="h-full flex flex-col items-center justify-center p-6 text-center overflow-y-auto">
-              <p className="text-base whitespace-pre-line">
-                {currentCard.back}
-              </p>
-            </CardContent>
-          </Card>
+            <p className="whitespace-pre-line text-[15px] leading-[24px]">
+              {currentCard.back}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -164,7 +155,7 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
       </div>
 
       {/* Stats */}
-      <div className="text-center text-sm text-muted-foreground">
+      <div className="text-center text-label text-muted-foreground tabular">
         {knownCount} of {cards.length} cards marked as known
       </div>
     </div>

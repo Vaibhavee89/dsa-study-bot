@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, XCircle, HelpCircle } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { CheckCircle2, XCircle, Lightbulb } from "lucide-react";
 import { QuizQuestion } from "@/data/quizzes";
+import { DIFFICULTY_BADGE } from "@/lib/difficulty-style";
 import { cn } from "@/lib/utils";
 
 interface QuizCardProps {
@@ -35,91 +35,100 @@ export function QuizCard({
 
   const getOptionStyle = (index: number) => {
     if (!hasAnswered) {
-      return "hover:bg-accent hover:border-accent-foreground/20 cursor-pointer";
+      return "border-outline-variant bg-card hover:bg-surface-container-low hover:border-primary/40 cursor-pointer";
     }
-
     if (index === question.correctAnswer) {
-      return "bg-green-500/10 border-green-500 text-green-700 dark:text-green-400";
+      return "border-success bg-success/10 text-foreground";
     }
-
-    if (index === selected && index !== question.correctAnswer) {
-      return "bg-red-500/10 border-red-500 text-red-700 dark:text-red-400";
+    if (index === selected) {
+      return "border-destructive bg-destructive/10 text-foreground";
     }
-
-    return "opacity-50";
+    return "border-outline-variant opacity-50";
   };
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-sm text-muted-foreground">
+    <div className="space-y-5">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-label text-muted-foreground tabular">
             Question {questionNumber} of {totalQuestions}
           </span>
           <span
             className={cn(
-              "text-xs px-2 py-1 rounded-full",
-              question.difficulty === "easy" &&
-                "bg-green-500/10 text-green-600",
-              question.difficulty === "medium" &&
-                "bg-yellow-500/10 text-yellow-600",
-              question.difficulty === "hard" && "bg-red-500/10 text-red-600",
+              "rounded-full px-2.5 py-0.5 text-label-sm font-semibold capitalize",
+              DIFFICULTY_BADGE[question.difficulty],
             )}
           >
             {question.difficulty}
           </span>
         </div>
-
-        <h3 className="text-lg font-medium mb-4">{question.question}</h3>
-
-        <div className="space-y-2">
-          {question.options.map((option, index) => (
-            <button
-              key={index}
-              onClick={() => handleSelect(index)}
-              disabled={hasAnswered}
-              className={cn(
-                "w-full p-3 text-left rounded-lg border transition-colors flex items-center gap-3",
-                getOptionStyle(index),
-              )}
-            >
-              <span className="w-6 h-6 rounded-full border flex items-center justify-center text-sm">
-                {String.fromCharCode(65 + index)}
-              </span>
-              <span className="flex-1">{option}</span>
-              {hasAnswered && index === question.correctAnswer && (
-                <CheckCircle2 className="h-5 w-5 text-green-500" />
-              )}
-              {hasAnswered &&
-                index === selected &&
-                index !== question.correctAnswer && (
-                  <XCircle className="h-5 w-5 text-red-500" />
-                )}
-            </button>
-          ))}
-        </div>
-
-        {hasAnswered && (
+        <div
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={totalQuestions}
+          aria-valuenow={questionNumber}
+          className="h-1.5 overflow-hidden rounded-full bg-surface-container-high"
+        >
           <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${(questionNumber / totalQuestions) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      <h3 className="text-title font-semibold leading-snug">
+        {question.question}
+      </h3>
+
+      <div className="space-y-2">
+        {question.options.map((option, index) => (
+          <button
+            key={index}
+            onClick={() => handleSelect(index)}
+            disabled={hasAnswered}
             className={cn(
-              "mt-4 p-4 rounded-lg",
-              isCorrect ? "bg-green-500/10" : "bg-amber-500/10",
+              "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              getOptionStyle(index),
             )}
           >
-            <div className="flex items-start gap-2">
-              <HelpCircle className="h-5 w-5 mt-0.5 text-muted-foreground" />
-              <div>
-                <p className="font-medium mb-1">
-                  {isCorrect ? "Correct!" : "Not quite right"}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {question.explanation}
-                </p>
-              </div>
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant text-mono-sm">
+              {String.fromCharCode(65 + index)}
+            </span>
+            <span className="flex-1 text-[15px]">{option}</span>
+            {hasAnswered && index === question.correctAnswer && (
+              <CheckCircle2 className="h-5 w-5 text-success" />
+            )}
+            {hasAnswered &&
+              index === selected &&
+              index !== question.correctAnswer && (
+                <XCircle className="h-5 w-5 text-destructive" />
+              )}
+          </button>
+        ))}
+      </div>
+
+      {hasAnswered && (
+        <div
+          className={cn(
+            "rounded-lg border p-4",
+            isCorrect
+              ? "border-success/30 bg-success/10"
+              : "border-warning/30 bg-warning/10",
+          )}
+        >
+          <div className="flex items-start gap-2">
+            <Lightbulb className="mt-0.5 h-5 w-5 text-muted-foreground" />
+            <div>
+              <p className="mb-1 font-semibold">
+                {isCorrect ? "Correct!" : "Not quite right"}
+              </p>
+              <p className="text-[14px] leading-[22px] text-muted-foreground">
+                {question.explanation}
+              </p>
             </div>
           </div>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    </div>
   );
 }
