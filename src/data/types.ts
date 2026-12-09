@@ -48,8 +48,9 @@ export interface Problem {
   description: string;
   hints: Hint[];
   patterns: string[];
-  timeComplexity: string;
-  spaceComplexity: string;
+  /** Only set for hand-written problems. */
+  timeComplexity?: string;
+  spaceComplexity?: string;
   companies?: string[];
 }
 
