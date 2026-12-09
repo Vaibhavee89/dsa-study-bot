@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useProgress } from "@/hooks/useProgress";
 import { problems, topics } from "@/data";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LeetCodeLink } from "@/components/leetcode";
 
 export default function DashboardPage() {
   const { progress, isLoading, getTopicProgressStats, getStreakCalendar } =
@@ -340,6 +341,11 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
+        </div>
+
+        {/* LeetCode Account */}
+        <div className="max-w-md">
+          <LeetCodeLink />
         </div>
 
         {/* Overall Progress */}
