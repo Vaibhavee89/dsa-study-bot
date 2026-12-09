@@ -30,8 +30,8 @@ The bot encourages independent problem-solving by providing thoughtful guidance 
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** (v14 or later)
-- **npm** (v6 or later)
+- **Node.js** (v20.9 or later)
+- **pnpm** (v10 or later; `corepack enable` will set it up)
 - A **Groq API Key** (you can obtain one from [Groq's website](https://groq.com/)).
 
 ### Steps
@@ -44,7 +44,7 @@ Before you begin, ensure you have the following installed:
 
 2. **Install Dependencies**:
    ```bash
-   npm install
+   pnpm install
    ```
 
 3. **Set Up Environment Variables**:
@@ -56,7 +56,7 @@ Before you begin, ensure you have the following installed:
 
 4. **Run the Application**:
    ```bash
-   npm run dev
+   pnpm run dev
    ```
 
 5. **Open the Application**:
