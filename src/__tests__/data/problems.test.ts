@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   problems,
+  curatedProblems,
   getProblemById,
   getProblemsByDifficulty,
   getProblemsByTopic,
@@ -27,6 +28,14 @@ describe("Problem Database", () => {
         expect(problem.title).toBeDefined();
         expect(problem.difficulty).toMatch(/^(easy|medium|hard)$/);
         expect(problem.topics.length).toBeGreaterThan(0);
+        expect(problem.leetcodeUrl).toMatch(
+          /^https:\/\/leetcode\.com\/problems\/[a-z0-9-]+\/$/,
+        );
+      });
+    });
+
+    it("should keep hints and complexity notes on the hand-written problems", () => {
+      curatedProblems.forEach((problem) => {
         expect(problem.hints.length).toBeGreaterThan(0);
         expect(problem.timeComplexity).toBeDefined();
         expect(problem.spaceComplexity).toBeDefined();

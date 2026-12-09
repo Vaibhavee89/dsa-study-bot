@@ -1,6 +1,8 @@
 import { Problem } from "./types";
+import { catalogToProblems } from "./problem-catalog";
 
-export const problems: Problem[] = [
+/** Hand-written problems with hints, patterns and complexity notes. */
+export const curatedProblems: Problem[] = [
   // ============ EASY PROBLEMS ============
   {
     id: "two-sum",
@@ -781,6 +783,21 @@ export const problems: Problem[] = [
     spaceComplexity: "O(n)",
     companies: ["Amazon", "Facebook", "Microsoft", "Google", "LinkedIn"],
   },
+];
+
+const slugOf = (p: Problem) =>
+  p.leetcodeUrl?.match(/leetcode\.com\/problems\/([^/?#]+)/i)?.[1];
+
+/**
+ * Everything the app knows about: the hand-written problems first, then the
+ * rest of the curated roadmap list (one entry per LeetCode problem).
+ */
+export const problems: Problem[] = [
+  ...curatedProblems,
+  ...catalogToProblems(
+    new Set(curatedProblems.map(slugOf).filter((s) => s !== undefined)),
+    new Set(curatedProblems.map((p) => p.id)),
+  ),
 ];
 
 export const getProblemById = (id: string): Problem | undefined => {
