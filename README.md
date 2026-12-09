@@ -2,6 +2,12 @@
 
 ![image](https://github.com/user-attachments/assets/1987be04-d0a6-4a48-9c97-afda39afc6c5)
 
+## Demo
+
+![DSA Study Bot demo: asking for hints, quiz, flashcards, algorithm visualizer and dashboard](docs/demo.gif)
+
+> The demo shows the chat reply from a canned response, since it was recorded without a Groq API key.
+
 ## Overview
 
 The **DSA Study Bot** is an application designed to assist students in understanding **Data Structures and Algorithms (DSA)** concepts without providing direct solutions. It uses the **Groq API** to offer hints, explain key concepts, suggest approaches, and ask guiding questions. This tool is particularly useful for students preparing for technical interviews or solving problems on platforms like **LeetCode**.
