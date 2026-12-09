@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, 
-  Flame, 
-  Target, 
-  Trophy, 
+  ArrowLeft,
+  Flame,
+  Target,
+  Trophy,
   TrendingUp,
   Calendar,
   BookOpen,
   Brain,
-  Clock
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,8 @@ import { problems, topics } from "@/data";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function DashboardPage() {
-  const { progress, isLoading, getTopicProgressStats, getStreakCalendar } = useProgress();
+  const { progress, isLoading, getTopicProgressStats, getStreakCalendar } =
+    useProgress();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -30,7 +31,9 @@ export default function DashboardPage() {
   if (!mounted || isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading dashboard...</div>
+        <div className="animate-pulse text-muted-foreground">
+          Loading dashboard...
+        </div>
       </div>
     );
   }
@@ -38,21 +41,33 @@ export default function DashboardPage() {
   const topicStats = getTopicProgressStats();
   const calendar = getStreakCalendar(30);
   const totalProblems = problems.length;
-  const completionRate = progress?.totalProblemsAttempted 
-    ? Math.round((progress.totalProblemsCompleted / progress.totalProblemsAttempted) * 100) 
+  const completionRate = progress?.totalProblemsAttempted
+    ? Math.round(
+        (progress.totalProblemsCompleted / progress.totalProblemsAttempted) *
+          100,
+      )
     : 0;
 
   // Calculate difficulty breakdown
   const difficultyBreakdown = {
-    easy: { total: problems.filter(p => p.difficulty === "easy").length, completed: 0 },
-    medium: { total: problems.filter(p => p.difficulty === "medium").length, completed: 0 },
-    hard: { total: problems.filter(p => p.difficulty === "hard").length, completed: 0 },
+    easy: {
+      total: problems.filter((p) => p.difficulty === "easy").length,
+      completed: 0,
+    },
+    medium: {
+      total: problems.filter((p) => p.difficulty === "medium").length,
+      completed: 0,
+    },
+    hard: {
+      total: problems.filter((p) => p.difficulty === "hard").length,
+      completed: 0,
+    },
   };
 
   if (progress?.problems) {
-    Object.values(progress.problems).forEach(p => {
+    Object.values(progress.problems).forEach((p) => {
       if (p.status === "completed") {
-        const problem = problems.find(prob => prob.id === p.problemId);
+        const problem = problems.find((prob) => prob.id === p.problemId);
         if (problem) {
           difficultyBreakdown[problem.difficulty].completed++;
         }
@@ -61,10 +76,14 @@ export default function DashboardPage() {
   }
 
   // Get recent activity
-  const recentActivity = progress?.problems 
+  const recentActivity = progress?.problems
     ? Object.values(progress.problems)
-        .filter(p => p.lastAttempted)
-        .sort((a, b) => new Date(b.lastAttempted).getTime() - new Date(a.lastAttempted).getTime())
+        .filter((p) => p.lastAttempted)
+        .sort(
+          (a, b) =>
+            new Date(b.lastAttempted).getTime() -
+            new Date(a.lastAttempted).getTime(),
+        )
         .slice(0, 5)
     : [];
 
@@ -107,7 +126,9 @@ export default function DashboardPage() {
                 <Target className="h-6 w-6 text-blue-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{progress?.totalProblemsAttempted || 0}</p>
+                <p className="text-2xl font-bold">
+                  {progress?.totalProblemsAttempted || 0}
+                </p>
                 <p className="text-xs text-muted-foreground">Attempted</p>
               </div>
             </CardContent>
@@ -118,7 +139,9 @@ export default function DashboardPage() {
                 <Trophy className="h-6 w-6 text-green-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{progress?.totalProblemsCompleted || 0}</p>
+                <p className="text-2xl font-bold">
+                  {progress?.totalProblemsCompleted || 0}
+                </p>
                 <p className="text-xs text-muted-foreground">Completed</p>
               </div>
             </CardContent>
@@ -151,10 +174,13 @@ export default function DashboardPage() {
                   <div
                     key={day.date}
                     className={`w-4 h-4 rounded-sm transition-colors ${
-                      day.count === 0 ? "bg-muted" :
-                      day.count === 1 ? "bg-green-200 dark:bg-green-900" :
-                      day.count === 2 ? "bg-green-400 dark:bg-green-700" :
-                      "bg-green-600 dark:bg-green-500"
+                      day.count === 0
+                        ? "bg-muted"
+                        : day.count === 1
+                          ? "bg-green-200 dark:bg-green-900"
+                          : day.count === 2
+                            ? "bg-green-400 dark:bg-green-700"
+                            : "bg-green-600 dark:bg-green-500"
                     }`}
                     title={`${day.date}: ${day.count} completed`}
                   />
@@ -184,15 +210,22 @@ export default function DashboardPage() {
             <CardContent className="space-y-4">
               {(["easy", "medium", "hard"] as const).map((diff) => {
                 const data = difficultyBreakdown[diff];
-                const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                const percentage =
+                  data.total > 0
+                    ? Math.round((data.completed / data.total) * 100)
+                    : 0;
                 return (
                   <div key={diff}>
                     <div className="flex items-center justify-between mb-1">
-                      <span className={`text-sm font-medium capitalize ${
-                        diff === "easy" ? "text-green-600" :
-                        diff === "medium" ? "text-yellow-600" :
-                        "text-red-600"
-                      }`}>
+                      <span
+                        className={`text-sm font-medium capitalize ${
+                          diff === "easy"
+                            ? "text-green-600"
+                            : diff === "medium"
+                              ? "text-yellow-600"
+                              : "text-red-600"
+                        }`}
+                      >
                         {diff}
                       </span>
                       <span className="text-xs text-muted-foreground">
@@ -202,9 +235,11 @@ export default function DashboardPage() {
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
                         className={`h-full transition-all ${
-                          diff === "easy" ? "bg-green-500" :
-                          diff === "medium" ? "bg-yellow-500" :
-                          "bg-red-500"
+                          diff === "easy"
+                            ? "bg-green-500"
+                            : diff === "medium"
+                              ? "bg-yellow-500"
+                              : "bg-red-500"
                         }`}
                         style={{ width: `${percentage}%` }}
                       />
@@ -231,7 +266,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="space-y-3 max-h-64 overflow-y-auto">
                   {topicStats.map((stat) => {
-                    const topic = topics.find(t => t.slug === stat.topic);
+                    const topic = topics.find((t) => t.slug === stat.topic);
                     return (
                       <div key={stat.topic}>
                         <div className="flex items-center justify-between mb-1">
@@ -273,9 +308,14 @@ export default function DashboardPage() {
               ) : (
                 <div className="space-y-3">
                   {recentActivity.map((activity) => {
-                    const problem = problems.find(p => p.id === activity.problemId);
+                    const problem = problems.find(
+                      (p) => p.id === activity.problemId,
+                    );
                     return (
-                      <div key={activity.problemId} className="flex items-center justify-between">
+                      <div
+                        key={activity.problemId}
+                        className="flex items-center justify-between"
+                      >
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">
                             {problem?.title || activity.problemId}
@@ -284,11 +324,13 @@ export default function DashboardPage() {
                             {activity.lastAttempted}
                           </p>
                         </div>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          activity.status === "completed" 
-                            ? "bg-green-500/10 text-green-600"
-                            : "bg-yellow-500/10 text-yellow-600"
-                        }`}>
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full ${
+                            activity.status === "completed"
+                              ? "bg-green-500/10 text-green-600"
+                              : "bg-yellow-500/10 text-yellow-600"
+                          }`}
+                        >
                           {activity.status}
                         </span>
                       </div>
@@ -309,7 +351,9 @@ export default function DashboardPage() {
             <div className="flex items-center gap-4">
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">Problems Completed</span>
+                  <span className="text-sm font-medium">
+                    Problems Completed
+                  </span>
                   <span className="text-sm text-muted-foreground">
                     {progress?.totalProblemsCompleted || 0} / {totalProblems}
                   </span>
@@ -317,18 +361,29 @@ export default function DashboardPage() {
                 <div className="h-3 bg-muted rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all"
-                    style={{ 
-                      width: `${totalProblems > 0 
-                        ? Math.round(((progress?.totalProblemsCompleted || 0) / totalProblems) * 100) 
-                        : 0}%` 
+                    style={{
+                      width: `${
+                        totalProblems > 0
+                          ? Math.round(
+                              ((progress?.totalProblemsCompleted || 0) /
+                                totalProblems) *
+                                100,
+                            )
+                          : 0
+                      }%`,
                     }}
                   />
                 </div>
               </div>
               <div className="text-3xl font-bold text-primary">
-                {totalProblems > 0 
-                  ? Math.round(((progress?.totalProblemsCompleted || 0) / totalProblems) * 100) 
-                  : 0}%
+                {totalProblems > 0
+                  ? Math.round(
+                      ((progress?.totalProblemsCompleted || 0) /
+                        totalProblems) *
+                        100,
+                    )
+                  : 0}
+                %
               </div>
             </div>
           </CardContent>

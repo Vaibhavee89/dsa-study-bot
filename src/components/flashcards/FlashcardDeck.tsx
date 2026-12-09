@@ -14,7 +14,9 @@ interface FlashcardDeckProps {
 }
 
 export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
-  const [cards, setCards] = useState<Flashcard[]>(() => getRandomFlashcards(count, topic));
+  const [cards, setCards] = useState<Flashcard[]>(() =>
+    getRandomFlashcards(count, topic),
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [knownCards, setKnownCards] = useState<Set<string>>(new Set());
@@ -80,35 +82,48 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
         <div
           className={cn(
             "absolute inset-0 transition-transform duration-500 transform-style-3d",
-            isFlipped && "rotate-y-180"
+            isFlipped && "rotate-y-180",
           )}
         >
           {/* Front */}
-          <Card className={cn(
-            "absolute inset-0 backface-hidden",
-            isFlipped && "invisible"
-          )}>
+          <Card
+            className={cn(
+              "absolute inset-0 backface-hidden",
+              isFlipped && "invisible",
+            )}
+          >
             <CardContent className="h-full flex flex-col items-center justify-center p-6 text-center">
-              <span className={cn(
-                "text-xs px-2 py-1 rounded-full mb-4",
-                currentCard.difficulty === "easy" && "bg-green-500/10 text-green-600",
-                currentCard.difficulty === "medium" && "bg-yellow-500/10 text-yellow-600",
-                currentCard.difficulty === "hard" && "bg-red-500/10 text-red-600"
-              )}>
+              <span
+                className={cn(
+                  "text-xs px-2 py-1 rounded-full mb-4",
+                  currentCard.difficulty === "easy" &&
+                    "bg-green-500/10 text-green-600",
+                  currentCard.difficulty === "medium" &&
+                    "bg-yellow-500/10 text-yellow-600",
+                  currentCard.difficulty === "hard" &&
+                    "bg-red-500/10 text-red-600",
+                )}
+              >
                 {currentCard.topic}
               </span>
               <p className="text-lg font-medium">{currentCard.front}</p>
-              <p className="text-sm text-muted-foreground mt-4">Click to reveal answer</p>
+              <p className="text-sm text-muted-foreground mt-4">
+                Click to reveal answer
+              </p>
             </CardContent>
           </Card>
 
           {/* Back */}
-          <Card className={cn(
-            "absolute inset-0 backface-hidden rotate-y-180",
-            !isFlipped && "invisible"
-          )}>
+          <Card
+            className={cn(
+              "absolute inset-0 backface-hidden rotate-y-180",
+              !isFlipped && "invisible",
+            )}
+          >
             <CardContent className="h-full flex flex-col items-center justify-center p-6 text-center overflow-y-auto">
-              <p className="text-base whitespace-pre-line">{currentCard.back}</p>
+              <p className="text-base whitespace-pre-line">
+                {currentCard.back}
+              </p>
             </CardContent>
           </Card>
         </div>

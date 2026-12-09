@@ -31,6 +31,7 @@ cp .env.example .env
 ```
 
 Edit `.env` with your values:
+
 - `DISCORD_TOKEN` - Your bot token from step 1
 - `DISCORD_CLIENT_ID` - Your application's client ID
 - `DISCORD_GUILD_ID` - (Optional) Your test server ID for faster command deployment
@@ -52,11 +53,13 @@ npm run deploy-commands
 ### 5. Start the Bot
 
 Development:
+
 ```bash
 npm run dev
 ```
 
 Production:
+
 ```bash
 npm run build
 npm start
@@ -93,13 +96,13 @@ pm2 save
 
 ## Commands Reference
 
-| Command | Description | Options |
-|---------|-------------|---------|
-| `/daily` | Get today's challenge | - |
-| `/problem` | Random problem | `difficulty`, `topic` |
-| `/hint` | Get a hint | `problem` (required) |
-| `/quiz` | Take a quiz | - |
-| `/explain` | AI explanation | `question` (required) |
+| Command    | Description           | Options               |
+| ---------- | --------------------- | --------------------- |
+| `/daily`   | Get today's challenge | -                     |
+| `/problem` | Random problem        | `difficulty`, `topic` |
+| `/hint`    | Get a hint            | `problem` (required)  |
+| `/quiz`    | Take a quiz           | -                     |
+| `/explain` | AI explanation        | `question` (required) |
 
 ## Project Structure
 

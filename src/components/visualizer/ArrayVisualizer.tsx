@@ -5,7 +5,13 @@ import { Play, Pause, RotateCcw, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { AlgorithmStep, ALGORITHMS, generateRandomArray } from "./types";
 import {
@@ -36,7 +42,7 @@ export function ArrayVisualizer() {
   const [algorithm, setAlgorithm] = useState("bubble-sort");
   const [arraySize, setArraySize] = useState(20);
   const [searchTarget, setSearchTarget] = useState<number | null>(null);
-  
+
   const generatorRef = useRef<Generator<AlgorithmStep> | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -48,7 +54,7 @@ export function ArrayVisualizer() {
     setIsPaused(false);
     generatorRef.current = null;
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    
+
     // Set search target for search algorithms
     const alg = ALGORITHMS.find((a) => a.id === algorithm);
     if (alg?.type === "searching") {
@@ -87,7 +93,7 @@ export function ArrayVisualizer() {
     }
 
     const result = generatorRef.current.next();
-    
+
     if (result.done) {
       setIsRunning(false);
       setIsPaused(false);
@@ -102,7 +108,7 @@ export function ArrayVisualizer() {
     if (!isRunning || isPaused) return;
 
     runStep();
-    
+
     const delay = Math.max(10, 500 - speed * 5);
     timeoutRef.current = setTimeout(runVisualization, delay);
   }, [isRunning, isPaused, runStep, speed]);
@@ -160,12 +166,20 @@ export function ArrayVisualizer() {
       <CardContent className="space-y-4">
         {/* Controls */}
         <div className="flex flex-wrap gap-2">
-          <Select value={algorithm} onValueChange={setAlgorithm} disabled={isRunning}>
+          <Select
+            value={algorithm}
+            onValueChange={setAlgorithm}
+            disabled={isRunning}
+          >
             <SelectTrigger className="w-[160px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="header-sorting" disabled className="font-semibold">
+              <SelectItem
+                value="header-sorting"
+                disabled
+                className="font-semibold"
+              >
                 Sorting
               </SelectItem>
               {ALGORITHMS.filter((a) => a.type === "sorting").map((alg) => (
@@ -173,7 +187,11 @@ export function ArrayVisualizer() {
                   {alg.name}
                 </SelectItem>
               ))}
-              <SelectItem value="header-searching" disabled className="font-semibold">
+              <SelectItem
+                value="header-searching"
+                disabled
+                className="font-semibold"
+              >
                 Searching
               </SelectItem>
               {ALGORITHMS.filter((a) => a.type === "searching").map((alg) => (
@@ -198,7 +216,12 @@ export function ArrayVisualizer() {
             </Button>
           )}
 
-          <Button size="sm" variant="outline" onClick={handleStep} disabled={isRunning && !isPaused}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleStep}
+            disabled={isRunning && !isPaused}
+          >
             <SkipForward className="h-4 w-4" />
           </Button>
 
@@ -220,7 +243,9 @@ export function ArrayVisualizer() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">Size: {arraySize}</label>
+            <label className="text-xs text-muted-foreground">
+              Size: {arraySize}
+            </label>
             <Slider
               value={[arraySize]}
               onValueChange={([v]: number[]) => setArraySize(v)}
@@ -235,7 +260,8 @@ export function ArrayVisualizer() {
         {/* Search Target */}
         {isSearchAlgorithm && searchTarget !== null && (
           <div className="text-sm text-muted-foreground">
-            Searching for: <span className="font-bold text-primary">{searchTarget}</span>
+            Searching for:{" "}
+            <span className="font-bold text-primary">{searchTarget}</span>
           </div>
         )}
 
@@ -246,7 +272,7 @@ export function ArrayVisualizer() {
               key={index}
               className={cn(
                 "transition-all duration-100 rounded-t",
-                getBarColor(index)
+                getBarColor(index),
               )}
               style={{
                 height: `${(value / 100) * 100}%`,
@@ -266,13 +292,19 @@ export function ArrayVisualizer() {
         {/* Algorithm Info */}
         {selectedAlgorithm && (
           <div className="text-xs text-muted-foreground space-y-1 border-t pt-2">
-            <p><strong>{selectedAlgorithm.name}</strong>: {selectedAlgorithm.description}</p>
             <p>
-              Time: Best {selectedAlgorithm.timeComplexity.best}, 
-              Avg {selectedAlgorithm.timeComplexity.average}, 
-              Worst {selectedAlgorithm.timeComplexity.worst}
+              <strong>{selectedAlgorithm.name}</strong>:{" "}
+              {selectedAlgorithm.description}
             </p>
-            <p>Space: {selectedAlgorithm.spaceComplexity} | Stable: {selectedAlgorithm.stable ? "Yes" : "No"}</p>
+            <p>
+              Time: Best {selectedAlgorithm.timeComplexity.best}, Avg{" "}
+              {selectedAlgorithm.timeComplexity.average}, Worst{" "}
+              {selectedAlgorithm.timeComplexity.worst}
+            </p>
+            <p>
+              Space: {selectedAlgorithm.spaceComplexity} | Stable:{" "}
+              {selectedAlgorithm.stable ? "Yes" : "No"}
+            </p>
           </div>
         )}
 

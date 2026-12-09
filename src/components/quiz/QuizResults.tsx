@@ -57,8 +57,11 @@ export function QuizResults({
                 fill="none"
                 strokeDasharray={`${percentage * 3.52} 352`}
                 className={cn(
-                  percentage >= 70 ? "text-green-500" :
-                  percentage >= 50 ? "text-yellow-500" : "text-red-500"
+                  percentage >= 70
+                    ? "text-green-500"
+                    : percentage >= 50
+                      ? "text-yellow-500"
+                      : "text-red-500",
                 )}
               />
             </svg>

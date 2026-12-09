@@ -28,25 +28,29 @@ export function useProgress() {
   }, [refreshProgress]);
 
   const updateProblem = useCallback(
-    (problemId: string, updates: Partial<ProblemProgress>, topics: string[] = []) => {
+    (
+      problemId: string,
+      updates: Partial<ProblemProgress>,
+      topics: string[] = [],
+    ) => {
       updateProblemProgress(problemId, updates, topics);
       setProgress(getProgress());
     },
-    []
+    [],
   );
 
   const markCompleted = useCallback(
     (problemId: string, topics: string[] = []) => {
       updateProblem(problemId, { status: "completed" }, topics);
     },
-    [updateProblem]
+    [updateProblem],
   );
 
   const markInProgress = useCallback(
     (problemId: string, topics: string[] = []) => {
       updateProblem(problemId, { status: "in_progress" }, topics);
     },
-    [updateProblem]
+    [updateProblem],
   );
 
   const incrementAttempts = useCallback(
@@ -55,10 +59,10 @@ export function useProgress() {
       updateProblem(
         problemId,
         { attempts: (current?.attempts || 0) + 1 },
-        topics
+        topics,
       );
     },
-    [updateProblem]
+    [updateProblem],
   );
 
   const useHint = useCallback((problemId: string, hintLevel: number) => {
@@ -88,7 +92,8 @@ export function useProgress() {
 }
 
 export function useProblemProgress(problemId: string) {
-  const [problemProgress, setProblemProgress] = useState<ProblemProgress | null>(null);
+  const [problemProgress, setProblemProgress] =
+    useState<ProblemProgress | null>(null);
 
   useEffect(() => {
     const progress = getProblemProgress(problemId);
@@ -105,7 +110,7 @@ export function useProblemProgress(problemId: string) {
       updateProblemProgress(problemId, { status }, topics);
       refresh();
     },
-    [problemId, refresh]
+    [problemId, refresh],
   );
 
   const useHint = useCallback(
@@ -113,7 +118,7 @@ export function useProblemProgress(problemId: string) {
       markHintUsed(problemId, hintLevel);
       refresh();
     },
-    [problemId, refresh]
+    [problemId, refresh],
   );
 
   return {

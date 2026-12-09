@@ -1,4 +1,8 @@
-import { SlashCommandBuilder, EmbedBuilder, ChatInputCommandInteraction } from "discord.js";
+import {
+  SlashCommandBuilder,
+  EmbedBuilder,
+  ChatInputCommandInteraction,
+} from "discord.js";
 import { problems } from "../data/problems";
 
 // Track hint levels per user per problem
@@ -7,28 +11,31 @@ const userHints = new Map<string, Map<string, number>>();
 export const data = new SlashCommandBuilder()
   .setName("hint")
   .setDescription("Get a hint for a problem")
-  .addStringOption(option =>
+  .addStringOption((option) =>
     option
       .setName("problem")
       .setDescription("Problem name (e.g., two-sum, 3sum)")
       .setRequired(true)
-      .setAutocomplete(true)
+      .setAutocomplete(true),
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  const problemName = interaction.options.getString("problem", true).toLowerCase();
+  const problemName = interaction.options
+    .getString("problem", true)
+    .toLowerCase();
   const userId = interaction.user.id;
 
-  const problem = problems.find(p => 
-    p.id === problemName || 
-    p.title.toLowerCase().includes(problemName) ||
-    problemName.includes(p.id)
+  const problem = problems.find(
+    (p) =>
+      p.id === problemName ||
+      p.title.toLowerCase().includes(problemName) ||
+      problemName.includes(p.id),
   );
 
   if (!problem) {
     await interaction.reply({
       content: `❌ Problem "${problemName}" not found. Use \`/problem\` to see available problems.`,
-      ephemeral: true
+      ephemeral: true,
     });
     return;
   }
@@ -43,7 +50,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   if (currentLevel >= problem.hints.length) {
     await interaction.reply({
       content: `🎓 You've seen all ${problem.hints.length} hints for **${problem.title}**! Try solving it now, or use \`/explain\` for a deeper discussion.`,
-      ephemeral: true
+      ephemeral: true,
     });
     return;
   }
@@ -52,21 +59,32 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   userProblemHints.set(problem.id, currentLevel + 1);
 
   const embed = new EmbedBuilder()
-    .setTitle(`💡 Hint ${currentLevel + 1}/${problem.hints.length} for ${problem.title}`)
+    .setTitle(
+      `💡 Hint ${currentLevel + 1}/${problem.hints.length} for ${problem.title}`,
+    )
     .setDescription(problem.hints[currentLevel])
     .setColor(0x5865f2)
-    .setFooter({ text: `Use /hint again for the next hint • ${problem.hints.length - currentLevel - 1} hints remaining` });
+    .setFooter({
+      text: `Use /hint again for the next hint • ${problem.hints.length - currentLevel - 1} hints remaining`,
+    });
 
   await interaction.reply({ embeds: [embed], ephemeral: true });
 }
 
-export async function autocomplete(interaction: { options: { getFocused: () => string }; respond: (choices: { name: string; value: string }[]) => Promise<void> }) {
+export async function autocomplete(interaction: {
+  options: { getFocused: () => string };
+  respond: (choices: { name: string; value: string }[]) => Promise<void>;
+}) {
   const focusedValue = interaction.options.getFocused().toLowerCase();
   const filtered = problems
-    .filter(p => p.title.toLowerCase().includes(focusedValue) || p.id.includes(focusedValue))
+    .filter(
+      (p) =>
+        p.title.toLowerCase().includes(focusedValue) ||
+        p.id.includes(focusedValue),
+    )
     .slice(0, 25);
 
   await interaction.respond(
-    filtered.map(p => ({ name: p.title, value: p.id }))
+    filtered.map((p) => ({ name: p.title, value: p.id })),
   );
 }
