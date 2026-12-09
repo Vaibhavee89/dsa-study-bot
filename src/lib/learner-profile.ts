@@ -501,7 +501,10 @@ function countByDifficulty(ids: string[], problems: Problem[]) {
 export const MAX_CONTEXT_CHARS = 4000;
 
 /** Compact, plain-text summary of the profile for the AI system prompt. */
-export function formatLearnerContext(profile: LearnerProfile): string {
+export function formatLearnerContext(
+  profile: LearnerProfile,
+  extraLines: string[] = [],
+): string {
   const lines: string[] = [];
   const { totals, activity } = profile;
 
@@ -580,6 +583,8 @@ export function formatLearnerContext(profile: LearnerProfile): string {
       );
     }
   }
+
+  lines.push(...extraLines);
 
   if (profile.recommendations.length) {
     lines.push("Recommended next problems from this app's problem bank:");

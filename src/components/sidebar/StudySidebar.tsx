@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LeetCodeLink } from "@/components/leetcode";
+import { PlanSummary } from "@/components/progress/PlanSummary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StreakCard } from "@/components/progress/StreakCard";
 import { StreakCalendar } from "@/components/progress/StreakCalendar";
@@ -132,6 +133,8 @@ export function StudySidebar({
                   setIsOpen(false);
                 }}
               />
+
+              <PlanSummary />
 
               <Card>
                 <CardHeader>
