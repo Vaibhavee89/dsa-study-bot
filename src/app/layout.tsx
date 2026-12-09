@@ -1,17 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Commissioner,
+  Red_Hat_Display,
+  Source_Code_Pro,
+} from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ServiceWorkerRegistration } from "@/components/pwa";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const commissioner = Commissioner({
+  variable: "--font-commissioner",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const redHat = Red_Hat_Display({
+  variable: "--font-red-hat",
   subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
+const sourceCode = Source_Code_Pro({
+  variable: "--font-source-code",
+  subsets: ["latin"],
+  weight: ["500"],
 });
 
 export const metadata: Metadata = {
@@ -51,10 +63,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${commissioner.variable} ${redHat.variable} ${sourceCode.variable}`}
+    >
+      <body className="antialiased">
         <ThemeProvider defaultTheme="system" storageKey="dsa-study-bot-theme">
           <ServiceWorkerRegistration />
           {children}

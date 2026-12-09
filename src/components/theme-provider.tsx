@@ -60,10 +60,9 @@ export function ThemeProvider({
     },
   };
 
-  if (!mounted) {
-    return <>{children}</>;
-  }
-
+  // Always render the provider. Switching between a fragment and the provider
+  // after mount changes the tree shape, which remounts every child and wipes
+  // their state (including text typed before hydration finished).
   return (
     <ThemeProviderContext.Provider value={value}>
       {children}

@@ -4,80 +4,134 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * DSA Study Bot design system (from the Stitch project "DSA Bot Theme
+ * Redesign"). The Stitch palette is mapped onto the shadcn token names so
+ * every existing component picks it up, and the extra Material-style surface
+ * tokens are exposed as utilities (bg-surface-container-low, etc.).
+ */
 @theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
+  --font-headline: var(--font-red-hat), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code), ui-monospace, monospace;
+
+  --text-display: 40px;
+  --text-display--line-height: 48px;
+  --text-display--letter-spacing: -0.5px;
+  --text-display-mobile: 28px;
+  --text-display-mobile--line-height: 36px;
+  --text-display-mobile--letter-spacing: -0.25px;
+  --text-headline: 24px;
+  --text-headline--line-height: 32px;
+  --text-headline--letter-spacing: -0.2px;
+  --text-title: 16px;
+  --text-title--line-height: 24px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--letter-spacing: 0.1px;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-mono-sm: 13px;
+  --text-mono-sm--line-height: 18px;
+
+  --ease-surface: cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.87 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.87 0 0);
+  --success: #15803d;
+  --warning: #b45309;
+
+  --primary: #004ac6;
+  --primary-foreground: #ffffff;
+  --primary-container: #2563eb;
+  --on-primary-container: #eeefff;
+  --secondary-container: #acbfff;
+  --on-secondary-container: #394c84;
+  --tertiary: #943700;
+  --tertiary-container: #bc4800;
+  --on-tertiary-container: #ffede6;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+
+  --background: #faf8ff;
+  --foreground: #191b23;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f3fe;
+  --surface-container: #ededf9;
+  --surface-container-high: #e7e7f3;
+  --surface-container-highest: #e1e2ed;
+  --on-surface-variant: #434655;
+  --outline: #737686;
+  --outline-variant: #c3c6d7;
+
+  --card: var(--surface-container-lowest);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-container-lowest);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--surface-container);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-container-low);
+  --muted-foreground: var(--on-surface-variant);
+  --accent: var(--surface-container);
+  --accent-foreground: var(--foreground);
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: var(--outline-variant);
+  --input: var(--outline-variant);
+  --ring: var(--primary);
+  --chart-1: #2563eb;
+  --chart-2: #15803d;
+  --chart-3: #b45309;
+  --chart-4: #943700;
+  --chart-5: #495c95;
+  --radius: 0.75rem;
+  --sidebar: var(--surface-container-low);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--surface-container);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--outline-variant);
+  --sidebar-ring: var(--primary);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  --primary: #b4c5ff;
+  --primary-foreground: #002a78;
+  --primary-container: #2563eb;
+  --on-primary-container: #eeefff;
+  --secondary-container: #33467e;
+  --on-secondary-container: #a4b6f5;
+  --tertiary: #ffb596;
+  --tertiary-container: #bc4800;
+  --on-tertiary-container: #ffede6;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+
+  --background: #11131b;
+  --foreground: #e1e2ed;
+  --surface-container-lowest: #0c0e16;
+  --surface-container-low: #191b23;
+  --surface-container: #1d1f27;
+  --surface-container-high: #282a32;
+  --surface-container-highest: #32343d;
+  --on-surface-variant: #c3c6d7;
+  --outline: #8d90a0;
+  --outline-variant: #434655;
+
+  --card: var(--surface-container-low);
+  --popover: var(--surface-container-low);
+  --destructive: #ffb4ab;
+  --destructive-foreground: #690005;
+  --chart-1: #b4c5ff;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #ffb596;
+  --chart-5: #a4b6f5;
 }
 
 @theme inline {
@@ -105,10 +159,29 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -124,7 +197,20 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-headline;
+  }
+  /* Tabular figures for counts and metrics. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 

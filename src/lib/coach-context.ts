@@ -8,6 +8,7 @@ import {
   buildLearnerProfile,
   formatLearnerContext,
 } from "@/lib/learner-profile";
+import { getPreferences } from "@/lib/preferences";
 import { getProgress } from "@/lib/progress";
 
 /**
@@ -21,6 +22,7 @@ export function getLearnerContextForChat(): string {
     stats: shareLeetCode ? getCachedStats() : null,
     submissions: shareLeetCode ? getCachedSubmissions() : [],
     progress: getProgress(),
+    stretch: getPreferences().stretch,
   });
   return formatLearnerContext(profile);
 }

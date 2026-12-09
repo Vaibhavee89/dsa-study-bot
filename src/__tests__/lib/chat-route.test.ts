@@ -70,4 +70,52 @@ describe("POST /api/chat", () => {
     await post({ messages: [{ role: "user", content: "hi" }] });
     expect(sentBody().max_tokens).toBe(2048);
   });
+
+  describe("preferences", () => {
+    it("defaults to strict no-spoiler with Python and complexity targets", async () => {
+      await post({ messages: [{ role: "user", content: "hi" }] });
+      const prompt = systemPrompt();
+      expect(prompt).toMatch(/Never write a complete implementation/);
+      expect(prompt).toMatch(/Use Python 3/);
+      expect(prompt).toMatch(/Include expected time and space complexity/);
+      expect(prompt).toMatch(/mostly medium problems/);
+      expect(prompt).not.toContain("{{SOLUTION_RULE}}");
+    });
+
+    it("relaxes the no-spoiler rule when turned off", async () => {
+      await post({
+        messages: [{ role: "user", content: "hi" }],
+        preferences: { strictNoSpoiler: false },
+      });
+      const prompt = systemPrompt();
+      expect(prompt).toMatch(/you may show a complete solution/);
+      expect(prompt).not.toMatch(/Never write a complete implementation/);
+    });
+
+    it("applies language, complexity and stretch choices", async () => {
+      await post({
+        messages: [{ role: "user", content: "hi" }],
+        preferences: {
+          language: "cpp",
+          showComplexity: false,
+          stretch: "hard-prep",
+        },
+      });
+      const prompt = systemPrompt();
+      expect(prompt).toMatch(/Use C\+\+ for syntax/);
+      expect(prompt).toMatch(/only when the learner asks/);
+      expect(prompt).toMatch(/mostly hard, interview-style problems/);
+    });
+
+    it("ignores invalid preference values", async () => {
+      await post({
+        messages: [{ role: "user", content: "hi" }],
+        preferences: { language: "<script>", strictNoSpoiler: "no" },
+      });
+      const prompt = systemPrompt();
+      expect(prompt).not.toContain("<script>");
+      expect(prompt).toMatch(/Use Python 3/);
+      expect(prompt).toMatch(/Never write a complete implementation/);
+    });
+  });
 });

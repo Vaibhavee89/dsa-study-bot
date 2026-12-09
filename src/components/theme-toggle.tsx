@@ -17,12 +17,13 @@ export function ThemeToggle() {
     }
   };
 
-  const getIcon = () => {
-    if (theme === "dark") {
-      return <Moon className="h-4 w-4" />;
-    }
-    return <Sun className="h-4 w-4" />;
-  };
+  // Like the design, show the theme you would switch to.
+  const getIcon = () =>
+    theme === "dark" ? (
+      <Sun className="h-5 w-5" />
+    ) : (
+      <Moon className="h-5 w-5" />
+    );
 
   const getLabel = () => {
     if (theme === "system") return "System";
@@ -34,6 +35,7 @@ export function ThemeToggle() {
     <Button
       variant="outline"
       size="icon"
+      className="h-10 w-10 rounded-md bg-surface-container-low text-muted-foreground hover:bg-surface-container hover:text-foreground"
       onClick={toggleTheme}
       title={`Current: ${getLabel()}. Click to toggle.`}
     >

@@ -46,8 +46,9 @@ export function StudySidebar({
       <Button
         variant="outline"
         size="icon"
+        aria-label={isOpen ? "Close study tools" : "Open study tools"}
         className={cn(
-          "fixed top-4 left-4 z-50 transition-all duration-300",
+          "fixed top-4 left-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] z-50 h-10 w-10 rounded-md bg-surface-container-low text-muted-foreground transition-all duration-300 hover:bg-surface-container hover:text-foreground",
           isOpen && "left-[340px]",
         )}
         onClick={() => setIsOpen(!isOpen)}

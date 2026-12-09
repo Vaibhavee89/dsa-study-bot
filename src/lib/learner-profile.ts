@@ -2,6 +2,7 @@ import { problems as allProblems } from "@/data/problems";
 import type { Difficulty, Problem, TopicSlug } from "@/data/types";
 import type { LeetCodeStats, LeetCodeSubmission } from "@/lib/leetcode";
 import { slugFromUrl } from "@/lib/leetcode-sync";
+import type { Stretch } from "@/lib/preferences";
 import type { UserProgress } from "@/lib/progress";
 
 export type Level = "Beginner" | "Intermediate" | "Advanced" | "Expert";
@@ -172,6 +173,8 @@ export interface LearnerProfile {
 }
 
 export interface LearnerInput {
+  /** How challenging suggested problems should be (default: medium-stretch). */
+  stretch?: Stretch;
   /** Null when no account is linked or sharing is turned off. */
   stats: LeetCodeStats | null;
   submissions: LeetCodeSubmission[];
@@ -262,6 +265,13 @@ const DIFFICULTY_FIT: Record<Level, Record<Difficulty, number>> = {
   Expert: { easy: 0, medium: 1, hard: 2 },
 };
 
+/** Extra score by difficulty for each "next-problem stretch" setting. */
+const STRETCH_BONUS: Record<Stretch, Record<Difficulty, number>> = {
+  balanced: { easy: 0, medium: 0, hard: 0 },
+  "medium-stretch": { easy: 0, medium: 1, hard: 0 },
+  "hard-prep": { easy: -1, medium: 0, hard: 3 },
+};
+
 export function recommendProblems(
   level: Level,
   coverage: TopicCoverage[],
@@ -291,7 +301,8 @@ export function recommendProblems(
       const score =
         (hitsNext ? 3 : 0) +
         (gapStep ? 2 : 0) +
-        DIFFICULTY_FIT[level][p.difficulty];
+        DIFFICULTY_FIT[level][p.difficulty] +
+        STRETCH_BONUS[input.stretch ?? "medium-stretch"][p.difficulty];
       const topicName =
         (hitsNext ? next.name : gapStep?.name) ?? steps[0]?.name;
       const why = hitsNext

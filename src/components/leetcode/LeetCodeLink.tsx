@@ -1,125 +1,20 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { ExternalLink, Link2, RefreshCw, Unlink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { syncSolvedProblems, type SyncResult } from "@/lib/leetcode-sync";
 import { Input } from "@/components/ui/input";
-import {
-  fetchLeetCodeStats,
-  fetchLeetCodeSubmissions,
-  getShareWithCoach,
-  setCachedStats,
-  setCachedSubmissions,
-  setShareWithCoach,
-  getLinkedUsername,
-  linkLeetCodeAccount,
-  parseLeetCodeUsername,
-  subscribeToLeetCodeLink,
-  unlinkLeetCodeAccount,
-  type LeetCodeStats,
-} from "@/lib/leetcode";
+import { describeSync, useLeetCodeAccount } from "@/hooks/useLeetCodeAccount";
 
 export function LeetCodeLink() {
-  const username = useSyncExternalStore(
-    subscribeToLeetCodeLink,
-    getLinkedUsername,
-    () => null,
-  );
-  const shareWithCoach = useSyncExternalStore(
-    subscribeToLeetCodeLink,
-    getShareWithCoach,
-    () => true,
-  );
+  const account = useLeetCodeAccount();
+  const { username, stats, error, sync, syncError, loading } = account;
   const [input, setInput] = useState("");
-  const [stats, setStats] = useState<LeetCodeStats | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
-
-  useEffect(() => {
-    if (!username) return;
-    let cancelled = false;
-    fetchLeetCodeStats(username)
-      .then((result) => {
-        if (cancelled) return;
-        setStats(result);
-        setCachedStats(result);
-        setError(null);
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        setError(e instanceof Error ? e.message : "Something went wrong");
-      })
-      .finally(() => {
-        if (!cancelled) setRefreshing(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [username, refreshKey]);
-
-  const [sync, setSync] = useState<SyncResult | null>(null);
-  const [syncError, setSyncError] = useState<string | null>(null);
-
-  // Mark problems completed in the app from recent accepted submissions.
-  useEffect(() => {
-    if (!username) return;
-    let cancelled = false;
-    fetchLeetCodeSubmissions(username)
-      .then((submissions) => {
-        if (cancelled) return;
-        setCachedSubmissions(submissions);
-        setSync(syncSolvedProblems(submissions));
-        setSyncError(null);
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        setSyncError(e instanceof Error ? e.message : "Sync failed");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [username, refreshKey]);
-
-  const loading = submitting || refreshing;
 
   const handleLink = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = parseLeetCodeUsername(input);
-    if (!parsed) {
-      setError("Enter a valid LeetCode username or profile URL");
-      return;
-    }
-    setSubmitting(true);
-    setError(null);
-    try {
-      // Verify the account exists before saving the link.
-      const result = await fetchLeetCodeStats(parsed);
-      setStats(result);
-      setCachedStats(result);
-      linkLeetCodeAccount(result.username);
-      setInput("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleRefresh = () => {
-    setRefreshing(true);
-    setRefreshKey((k) => k + 1);
-  };
-
-  const handleUnlink = () => {
-    unlinkLeetCodeAccount();
-    setStats(null);
-    setSync(null);
-    setSyncError(null);
-    setError(null);
+    if (await account.link(input)) setInput("");
   };
 
   if (!username) {
@@ -181,7 +76,7 @@ export function LeetCodeLink() {
               variant="ghost"
               size="icon"
               className="h-7 w-7"
-              onClick={handleRefresh}
+              onClick={account.refresh}
               disabled={loading}
               aria-label="Refresh LeetCode stats"
             >
@@ -193,7 +88,7 @@ export function LeetCodeLink() {
               variant="ghost"
               size="icon"
               className="h-7 w-7"
-              onClick={handleUnlink}
+              onClick={account.unlink}
               aria-label="Unlink LeetCode account"
             >
               <Unlink className="h-3.5 w-3.5" />
@@ -210,7 +105,9 @@ export function LeetCodeLink() {
         {stats && (
           <>
             <div className="flex items-baseline justify-between">
-              <span className="text-3xl font-bold">{stats.solved.all}</span>
+              <span className="text-3xl font-bold tabular">
+                {stats.solved.all}
+              </span>
               <span className="text-xs text-muted-foreground">
                 solved
                 {stats.ranking
@@ -220,19 +117,19 @@ export function LeetCodeLink() {
             </div>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div>
-                <div className="font-semibold text-green-600">
+                <div className="font-semibold text-success tabular">
                   {stats.solved.easy}
                 </div>
                 Easy
               </div>
               <div>
-                <div className="font-semibold text-yellow-600">
+                <div className="font-semibold text-warning tabular">
                   {stats.solved.medium}
                 </div>
                 Medium
               </div>
               <div>
-                <div className="font-semibold text-red-600">
+                <div className="font-semibold text-destructive tabular">
                   {stats.solved.hard}
                 </div>
                 Hard
@@ -246,17 +143,7 @@ export function LeetCodeLink() {
                 data-testid="leetcode-sync-result"
                 className="rounded-md bg-muted px-2 py-1.5 text-xs"
               >
-                {sync.newlyCompleted.length > 0
-                  ? `Marked ${sync.newlyCompleted.length} problem${
-                      sync.newlyCompleted.length === 1 ? "" : "s"
-                    } completed: ${sync.newlyCompleted
-                      .map((p) => p.title)
-                      .join(", ")}.`
-                  : sync.matched > 0
-                    ? "Progress is up to date with your LeetCode solves."
-                    : sync.checked === 0
-                      ? "No recent accepted submissions on LeetCode to sync."
-                      : `None of your ${sync.checked} most recent accepted submissions match a problem here.`}
+                {describeSync(sync)}
               </p>
             )}
             {syncError && (
@@ -266,21 +153,20 @@ export function LeetCodeLink() {
             )}
           </>
         )}
-        {(!stats || stats.username.toLowerCase() !== username.toLowerCase()) &&
-          !error && (
-            <p className="text-xs text-muted-foreground">Loading stats...</p>
-          )}
+        {!account.statsReady && !error && (
+          <p className="text-xs text-muted-foreground">Loading stats...</p>
+        )}
         <label className="flex items-start gap-2 border-t pt-3 text-xs">
           <input
             type="checkbox"
-            className="mt-0.5"
-            checked={shareWithCoach}
-            onChange={(e) => setShareWithCoach(e.target.checked)}
+            className="mt-0.5 accent-primary"
+            checked={account.shareWithCoach}
+            onChange={(e) => account.setShareWithCoach(e.target.checked)}
           />
           <span>
             <span className="font-medium">Use my LeetCode stats in chat</span>
             <span className="block text-muted-foreground">
-              {shareWithCoach
+              {account.shareWithCoach
                 ? "Solved counts, topics and recent solves (never your username) are sent to Groq, the AI provider, with each message for personalised advice."
                 : "Off: chat only sees your progress in this app."}
             </span>
