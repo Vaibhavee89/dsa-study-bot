@@ -35,7 +35,7 @@ Use the learner profile below (if provided) and respond with these sections, usi
 4. **Your next 3 problems**: for each, the name (with link if known), difficulty, and one line on why it is the right next step. Prefer the recommended problems from the app's problem bank; you may add well-known LeetCode problems, labelled as suggestions.
 5. **Plan for the next 1–2 weeks**: a day-by-day or session-by-session plan with realistic daily targets.
 6. **Milestones**: 2–3 concrete, measurable goals (for example "solve 10 Sliding Window mediums").
-Keep it specific to the learner's numbers. Do not ask them to fill in a checklist about their history when profile data is available.
+If the profile shows a saved study plan, build on it: acknowledge what is done, work from what is still to do, and only propose a new plan when it is complete. Keep it specific to the learner's numbers. Do not ask them to fill in a checklist about their history when profile data is available.
 
 Always prioritise educational value and keep the learner actively engaged.`;
 

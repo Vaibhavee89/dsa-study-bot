@@ -108,3 +108,101 @@ test.describe("Practice signals feed the dashboard", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Study plan checklist", () => {
+  test("creates a plan that ticks itself off and shows in the sidebar", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+    const card = page.locator("#study-plan");
+    await expect(
+      card.getByRole("button", { name: "Create my plan" }),
+    ).toBeVisible();
+    await card.getByRole("button", { name: "Create my plan" }).click();
+    await expect(card.getByTestId("plan-progress")).toHaveText(
+      /^0 of \d+ done$/,
+    );
+    await expect(
+      card.getByRole("list").getByRole("listitem").first(),
+    ).toBeVisible();
+
+    // Complete the first planned problem as if synced from LeetCode.
+    const firstId = await page.evaluate(() => {
+      const plan = JSON.parse(
+        localStorage.getItem("dsa-study-bot-study-plan")!,
+      );
+      const id: string = plan.items[0].id;
+      const progress = {
+        dayStreak: 0,
+        lastActiveDate: "",
+        totalProblemsAttempted: 1,
+        totalProblemsCompleted: 1,
+        problems: {
+          [id]: {
+            problemId: id,
+            status: "completed",
+            attempts: 1,
+            lastAttempted: "2026-12-01",
+            hintsUsed: [],
+          },
+        },
+        topicProgress: {},
+      };
+      localStorage.setItem("dsa-study-bot-progress", JSON.stringify(progress));
+      return id;
+    });
+    expect(firstId).toBeTruthy();
+
+    await page.reload();
+    await expect(
+      page.locator("#study-plan").getByTestId("plan-progress"),
+    ).toHaveText(/^1 of \d+ done$/);
+
+    // The sidebar shows the same plan.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open study tools" }).click();
+    await page.getByRole("tab", { name: "Study" }).click();
+    await expect(page.getByTestId("plan-summary-progress")).toHaveText(
+      /^1 of \d+ done$/,
+    );
+    await expect(
+      page.getByRole("link", { name: "Open full plan" }),
+    ).toHaveAttribute("href", "/dashboard#study-plan");
+  });
+
+  test("deleting the plan removes it and offers to create a new one", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+    const card = page.locator("#study-plan");
+    await card.getByRole("button", { name: "Create my plan" }).click();
+    await card.getByRole("button", { name: "Delete" }).click();
+    await expect(
+      card.getByRole("button", { name: "Create my plan" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("dsa-study-bot-study-plan"),
+      ),
+    ).toBeNull();
+  });
+
+  test("clearing study history in Settings deletes the plan", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+    await page
+      .locator("#study-plan")
+      .getByRole("button", { name: "Create my plan" })
+      .click();
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Clear history" }).click();
+    await page.getByRole("button", { name: "Yes, clear it" }).click();
+    await page.goto("/dashboard");
+    await expect(
+      page
+        .locator("#study-plan")
+        .getByRole("button", { name: "Create my plan" }),
+    ).toBeVisible();
+  });
+});
