@@ -123,7 +123,8 @@ test.describe("Study plan", () => {
     await page.route("**/api/chat", async (route) => {
       body = route.request().postDataJSON();
       await route.fulfill({
-        json: { content: "## Your level\nBeginner, based on this app." },
+        contentType: "text/plain",
+        body: "## Your level\nBeginner, based on this app.",
       });
     });
 

@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MAX_BODY_CHARS, validateMessages } from "@/lib/chat-request";
+import { sseToTextStream } from "@/lib/groq-stream";
+import { createRateLimiter, getClientKey } from "@/lib/rate-limit";
 import {
   LANGUAGES,
   sanitizePreferences,
@@ -10,15 +13,9 @@ interface GroqMessage {
   content: string;
 }
 
-interface GroqResponse {
-  id: string;
-  choices: {
-    message: {
-      role: string;
-      content: string;
-    };
-  }[];
-}
+// 20 requests per minute per client keeps normal chatting smooth while
+// stopping a script from burning through the Groq quota.
+const checkRateLimit = createRateLimiter({ limit: 20, windowMs: 60_000 });
 
 const SYSTEM_PROMPT = `You are DSA Study Bot, an end-to-end Data Structures and Algorithms coach. You help learners understand problems, and you also guide their overall journey: assessing their level, spotting strengths and gaps, and planning what to study next.
 
@@ -96,17 +93,39 @@ function buildSystemPrompt(
 
 export async function POST(request: NextRequest) {
   try {
-    const { messages, learnerContext, preferences } = await request.json();
-
-    if (!messages || !Array.isArray(messages)) {
+    const limit = checkRateLimit(getClientKey(request.headers));
+    if (!limit.ok) {
       return NextResponse.json(
-        { error: "Messages array is required" },
-        { status: 400 },
+        { error: "Too many requests. Please wait a moment and try again." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfter) } },
       );
     }
 
-    const apiKey = process.env.GROQ_API_KEY;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_CHARS) {
+      return NextResponse.json(
+        { error: "Request is too large" },
+        { status: 413 },
+      );
+    }
 
+    let body: {
+      messages?: unknown;
+      learnerContext?: unknown;
+      preferences?: unknown;
+    };
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const validated = validateMessages(body?.messages);
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+
+    const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
         { error: "GROQ_API_KEY is not configured on the server" },
@@ -117,12 +136,9 @@ export async function POST(request: NextRequest) {
     const groqMessages: GroqMessage[] = [
       {
         role: "system",
-        content: buildSystemPrompt(learnerContext, preferences),
+        content: buildSystemPrompt(body.learnerContext, body.preferences),
       },
-      ...messages.map((msg: { role: string; content: string }) => ({
-        role: msg.role as "user" | "assistant",
-        content: msg.content,
-      })),
+      ...validated.messages,
     ];
 
     const response = await fetch(
@@ -138,32 +154,31 @@ export async function POST(request: NextRequest) {
           messages: groqMessages,
           temperature: 0.7,
           max_tokens: 2048,
+          stream: true,
         }),
+        // Stop paying for tokens if the user navigates away mid-answer.
+        signal: request.signal,
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response.json();
+    if (!response.ok || !response.body) {
+      const errorData = await response.json().catch(() => null);
       return NextResponse.json(
         {
           error:
-            errorData.error?.message || "Failed to get response from Groq API",
+            errorData?.error?.message || "Failed to get response from Groq API",
         },
-        { status: response.status },
+        { status: response.ok ? 502 : response.status },
       );
     }
 
-    const data: GroqResponse = await response.json();
-    const content = data.choices[0]?.message?.content;
-
-    if (!content) {
-      return NextResponse.json(
-        { error: "No response content from Groq API" },
-        { status: 500 },
-      );
-    }
-
-    return NextResponse.json({ content });
+    return new Response(sseToTextStream(response.body), {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store, no-transform",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   } catch (error) {
     console.error("Error in chat API route:", error);
     return NextResponse.json(

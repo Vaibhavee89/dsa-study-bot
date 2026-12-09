@@ -11,6 +11,7 @@ import {
 } from "@/components/chat/Message";
 import { getLearnerContextForChat } from "@/lib/coach-context";
 import { getPreferences } from "@/lib/preferences";
+import { CHAT_ERROR_MESSAGE, streamChat } from "@/lib/chat-client";
 
 const STUDY_PLAN_PROMPT =
   "Analyze my progress and LeetCode activity. What is my current level, what are my strengths and gaps, and what should I work on next? Build me a study plan with the next problems I should pick up.";
@@ -46,29 +47,6 @@ const EXAMPLE_PROMPTS = [
 ];
 
 type ChatMessage = Pick<ChatMessageData, "role" | "content">;
-
-async function callChatAPI(userMessages: ChatMessage[]): Promise<string> {
-  try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: userMessages,
-        learnerContext: getLearnerContextForChat(),
-        preferences: getPreferences(),
-      }),
-    });
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to get response");
-    }
-    return data.content;
-  } catch (error) {
-    console.error("Error calling chat API:", error);
-    return "I encountered an error while processing your request. Please try again later.";
-  }
-}
 
 export default function Page() {
   const [messages, setMessages] = useState<ChatMessageData[]>([GREETING]);
@@ -109,11 +87,44 @@ export default function Page() {
       .map(({ role, content }) => ({ role, content }));
     history.push({ role: "user", content });
 
-    const reply = await callChatAPI(history);
-    setMessages((prev) => [
-      ...prev,
-      { id: prev.length + 1, role: "assistant", content: reply },
-    ]);
+    const assistantId = userMessage.id + 1;
+    const showText = (text: string) =>
+      setMessages((prev) =>
+        prev.some((m) => m.id === assistantId)
+          ? prev.map((m) =>
+              m.id === assistantId ? { ...m, content: text } : m,
+            )
+          : [...prev, { id: assistantId, role: "assistant", content: text }],
+      );
+
+    try {
+      await streamChat(
+        {
+          messages: history,
+          learnerContext: getLearnerContextForChat(),
+          preferences: getPreferences(),
+        },
+        showText,
+      );
+    } catch (error) {
+      console.error("Error calling chat API:", error);
+      // Keep whatever streamed in; otherwise show the error as the reply.
+      setMessages((prev) =>
+        prev.some((m) => m.id === assistantId)
+          ? prev
+          : [
+              ...prev,
+              {
+                id: assistantId,
+                role: "assistant",
+                content:
+                  error instanceof Error && error.message.startsWith("Too many")
+                    ? error.message
+                    : CHAT_ERROR_MESSAGE,
+              },
+            ],
+      );
+    }
     setIsLoading(false);
   };
 
@@ -154,7 +165,7 @@ export default function Page() {
           {messages.map((message) => (
             <Message key={message.id} message={message} />
           ))}
-          {isLoading && <TypingIndicator />}
+          {isLoading && messages.at(-1)?.role === "user" && <TypingIndicator />}
           <div ref={messagesEndRef} />
         </section>
 

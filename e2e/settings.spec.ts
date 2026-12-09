@@ -50,7 +50,7 @@ test.describe("Settings", () => {
     let body: { preferences: Record<string, unknown> } | null = null;
     await page.route("**/api/chat", async (route) => {
       body = route.request().postDataJSON();
-      await route.fulfill({ json: { content: "ok" } });
+      await route.fulfill({ contentType: "text/plain", body: "ok" });
     });
     await page.goto("/");
     await expect(page.getByText("Full-help mode")).toBeVisible();
