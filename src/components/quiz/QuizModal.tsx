@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuizCard } from "./QuizCard";
@@ -34,7 +34,7 @@ export function QuizModal({
     setShowResults(false);
   }, [questionCount, topic]);
 
-  useMemo(() => {
+  useEffect(() => {
     if (isOpen && questions.length === 0) {
       initQuiz();
     }
