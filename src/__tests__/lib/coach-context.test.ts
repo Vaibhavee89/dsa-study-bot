@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { getLearnerContextForChat } from "@/lib/coach-context";
+import { recordQuizAnswer } from "@/lib/study-signals";
 import {
   getShareWithCoach,
   linkLeetCodeAccount,
@@ -75,5 +76,13 @@ describe("getLearnerContextForChat", () => {
     unlinkLeetCodeAccount();
     expect(getCachedStats()).toBeNull();
     expect(getLearnerContextForChat()).toMatch(/this app only/);
+  });
+});
+
+describe("study signals in the coach context", () => {
+  it("includes quiz results recorded in this browser", () => {
+    for (let i = 0; i < 4; i++) recordQuizAnswer("graph", false);
+    const text = getLearnerContextForChat();
+    expect(text).toMatch(/Quiz weak spots: Graphs \(0% over 4 answers\)/);
   });
 });

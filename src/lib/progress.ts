@@ -29,6 +29,8 @@ export interface DailyActivity {
   problemsCompleted: number;
 }
 
+import { clearStudySignals } from "@/lib/study-signals";
+
 const STORAGE_KEY = "dsa-study-bot-progress";
 export const PROGRESS_CHANGE_EVENT = "dsa-study-bot-progress-change";
 const ACTIVITY_KEY = "dsa-study-bot-activity";
@@ -290,4 +292,6 @@ export function resetProgress(): void {
 
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(ACTIVITY_KEY);
+  // Quiz and flashcard history is part of the study history.
+  clearStudySignals();
 }

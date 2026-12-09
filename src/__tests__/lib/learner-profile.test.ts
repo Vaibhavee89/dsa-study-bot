@@ -6,6 +6,7 @@ import {
   formatLearnerContext,
   MAX_CONTEXT_CHARS,
   ROADMAP,
+  summarizePractice,
 } from "@/lib/learner-profile";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import type { UserProgress } from "@/lib/progress";
@@ -248,5 +249,99 @@ describe("formatLearnerContext", () => {
     expect(formatLearnerContext(profile).length).toBeLessThanOrEqual(
       MAX_CONTEXT_CHARS,
     );
+  });
+});
+
+describe("practice signals (quizzes and flashcards)", () => {
+  const signals = {
+    quiz: {
+      graph: { answered: 5, correct: 1, lastAt: 1 }, // 20%: weak
+      stack: { answered: 4, correct: 4, lastAt: 1 }, // 100%: strong
+      trie: { answered: 2, correct: 0, lastAt: 1 }, // too few answers
+    },
+    cards: {
+      a: { box: 4, due: 0, reviews: 3, lastAt: 1 }, // learned and due
+      b: { box: 1, due: 9_999_999_999_999, reviews: 1, lastAt: 1 },
+    },
+  };
+
+  it("summarises accuracy, weak and strong topics and flashcards", () => {
+    const p = summarizePractice(signals, 1000);
+    expect(p.quizAnswered).toBe(11);
+    expect(p.quizAccuracy).toBe(45);
+    expect(p.weakTopics.map((t) => t.name)).toEqual(["Graphs"]);
+    expect(p.strongTopics.map((t) => t.name)).toEqual(["Stack"]);
+    expect(p.cardsReviewed).toBe(2);
+    expect(p.cardsLearned).toBe(1);
+    expect(p.cardsDue).toBe(0); // card ids are not in the real deck
+  });
+
+  it("needs a minimum number of answers before judging a topic", () => {
+    const p = summarizePractice(
+      { quiz: { trie: { answered: 2, correct: 0, lastAt: 1 } }, cards: {} },
+      0,
+    );
+    expect(p.weakTopics).toEqual([]);
+    expect(p.quizAnswered).toBe(2);
+  });
+
+  it("puts quiz weak spots and flashcards into the coach context", () => {
+    const profile = buildLearnerProfile({
+      stats: null,
+      submissions: [],
+      progress: emptyProgress(),
+      signals,
+      now: 1000,
+    });
+    const text = formatLearnerContext(profile);
+    expect(text).toMatch(/Practice: quizzes: 11 answered, 45% correct/);
+    expect(text).toMatch(/flashcards: 2 reviewed, 1 well learned/);
+    expect(text).toMatch(/Quiz weak spots: Graphs \(20% over 5 answers\)/);
+    expect(text).toMatch(/Quiz strong spots: Stack/);
+  });
+
+  it("omits the practice lines when there is no activity", () => {
+    const text = formatLearnerContext(
+      buildLearnerProfile({
+        stats: null,
+        submissions: [],
+        progress: emptyProgress(),
+      }),
+    );
+    expect(text).not.toMatch(/Practice:|Quiz weak spots/);
+  });
+
+  it("recommends problems for a topic the learner keeps missing in quizzes", () => {
+    const problems = [
+      problem("a", "medium", ["graph"]),
+      problem("b", "medium", ["math"]),
+    ];
+    // Everything else strong so "graph" is not already the next roadmap step.
+    const base = {
+      stats: stats({
+        topics: ROADMAP.flatMap((r) =>
+          r.leetcodeTags.map((t) => ({
+            tagSlug: t,
+            tagName: t,
+            solved: r.strongAt + 5,
+          })),
+        ),
+      }),
+      submissions: [],
+      progress: emptyProgress(),
+      problems,
+      now: 1000,
+    };
+    const without = buildLearnerProfile(base).recommendations;
+    const withQuiz = buildLearnerProfile({
+      ...base,
+      signals: {
+        quiz: { graph: { answered: 6, correct: 1, lastAt: 1 } },
+        cards: {},
+      },
+    }).recommendations;
+    expect(withQuiz[0].id).toBe("a");
+    expect(withQuiz[0].reason).toMatch(/quiz accuracy is only 17%/);
+    expect(without.length).toBe(2);
   });
 });

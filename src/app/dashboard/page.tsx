@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Flame, Target, Trophy, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HEAT, HeatLegend } from "@/components/progress/heat";
+import { PracticeCard } from "@/components/progress/PracticeCard";
 import {
   DIFFICULTY_BADGE,
   DIFFICULTY_FILL,
@@ -323,6 +324,8 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </section>
+
+        <PracticeCard />
 
         <section className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-1">

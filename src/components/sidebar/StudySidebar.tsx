@@ -21,6 +21,8 @@ import { DailyChallenge } from "@/components/daily/DailyChallenge";
 import { QuizModal } from "@/components/quiz/QuizModal";
 import { FlashcardDeck } from "@/components/flashcards/FlashcardDeck";
 import { Modal } from "@/components/ui/modal";
+import { useStudySignals } from "@/hooks/useStudySignals";
+import { countDueCards } from "@/lib/study-signals";
 import { cn } from "@/lib/utils";
 import { ArrayVisualizer } from "@/components/visualizer";
 
@@ -42,6 +44,9 @@ export function StudySidebar({
   const [isOpen, setIsOpen] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
   const [showFlashcards, setShowFlashcards] = useState(false);
+  const signals = useStudySignals();
+  // Computed in an effect-free way; the badge refreshes when signals change.
+  const dueCards = countDueCards(signals);
   const [activeTab, setActiveTab] =
     useState<(typeof TABS)[number]["id"]>("progress");
 
@@ -160,6 +165,14 @@ export function StudySidebar({
                   >
                     <Layers className="mr-2 h-4 w-4" />
                     Review Flashcards
+                    {dueCards > 0 && (
+                      <span
+                        data-testid="due-cards-badge"
+                        className="ml-auto rounded-full bg-primary px-2 py-0.5 text-label-sm font-semibold text-primary-foreground tabular"
+                      >
+                        {dueCards} due
+                      </span>
+                    )}
                   </Button>
                   <Button
                     variant="outline"

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getRandomFlashcards, Flashcard } from "@/data/flashcards";
+import type { Flashcard } from "@/data/flashcards";
 import { TopicSlug } from "@/data/types";
 import { DIFFICULTY_BADGE } from "@/lib/difficulty-style";
+import { recordCardReview, selectFlashcards } from "@/lib/study-signals";
 import { cn } from "@/lib/utils";
 
 interface FlashcardDeckProps {
@@ -14,12 +15,13 @@ interface FlashcardDeckProps {
 }
 
 export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
+  // Cards that are due for review come first, then new ones.
   const [cards, setCards] = useState<Flashcard[]>(() =>
-    getRandomFlashcards(count, topic),
+    selectFlashcards({ count, topic }),
   );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [knownCards, setKnownCards] = useState<Set<string>>(new Set());
+  const [ratings, setRatings] = useState<Record<string, "again" | "good">>({});
 
   const currentCard = cards[currentIndex];
 
@@ -40,24 +42,21 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
   };
 
   const handleShuffle = () => {
-    setCards(getRandomFlashcards(count, topic));
+    setCards(selectFlashcards({ count, topic }));
     setCurrentIndex(0);
     setIsFlipped(false);
-    setKnownCards(new Set());
+    setRatings({});
   };
 
-  const handleMarkKnown = () => {
-    const newKnown = new Set(knownCards);
-    if (knownCards.has(currentCard.id)) {
-      newKnown.delete(currentCard.id);
-    } else {
-      newKnown.add(currentCard.id);
-    }
-    setKnownCards(newKnown);
+  const handleRate = (rating: "again" | "good") => {
+    recordCardReview(currentCard.id, rating);
+    setRatings((prev) => ({ ...prev, [currentCard.id]: rating }));
+    handleNext();
   };
 
   const progress = ((currentIndex + 1) / cards.length) * 100;
-  const knownCount = knownCards.size;
+  const goodCount = Object.values(ratings).filter((r) => r === "good").length;
+  const againCount = Object.values(ratings).length - goodCount;
 
   return (
     <div className="space-y-4">
@@ -120,33 +119,53 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
         </div>
       </div>
 
-      {/* Controls */}
+      {/* Rating (after the answer is shown) */}
+      <div className="flex min-h-9 items-center justify-center gap-2">
+        {isFlipped ? (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleRate("again")}
+            >
+              Again
+            </Button>
+            <Button size="sm" onClick={() => handleRate("good")}>
+              Got it
+            </Button>
+          </>
+        ) : (
+          <Button variant="outline" size="sm" onClick={handleFlip}>
+            Show answer
+          </Button>
+        )}
+      </div>
+
+      {/* Navigation */}
       <div className="flex items-center justify-between">
         <Button
           variant="outline"
           size="icon"
+          aria-label="Previous card"
           onClick={handlePrev}
           disabled={currentIndex === 0}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
 
-        <div className="flex gap-2">
-          <Button
-            variant={knownCards.has(currentCard.id) ? "default" : "outline"}
-            size="sm"
-            onClick={handleMarkKnown}
-          >
-            {knownCards.has(currentCard.id) ? "Known ✓" : "Mark as Known"}
-          </Button>
-          <Button variant="outline" size="icon" onClick={handleShuffle}>
-            <Shuffle className="h-4 w-4" />
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Load a fresh set of cards"
+          onClick={handleShuffle}
+        >
+          <Shuffle className="h-4 w-4" />
+        </Button>
 
         <Button
           variant="outline"
           size="icon"
+          aria-label="Next card"
           onClick={handleNext}
           disabled={currentIndex === cards.length - 1}
         >
@@ -156,7 +175,7 @@ export function FlashcardDeck({ topic, count = 10 }: FlashcardDeckProps) {
 
       {/* Stats */}
       <div className="text-center text-label text-muted-foreground tabular">
-        {knownCount} of {cards.length} cards marked as known
+        {goodCount} got it · {againCount} to review again
       </div>
     </div>
   );
