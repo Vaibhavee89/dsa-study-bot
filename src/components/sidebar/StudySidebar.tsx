@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { LeetCodeLink } from "@/components/leetcode";
 import { PlanSummary } from "@/components/progress/PlanSummary";
+import { ChatHistoryList } from "@/components/chat/ChatHistoryList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StreakCard } from "@/components/progress/StreakCard";
 import { StreakCalendar } from "@/components/progress/StreakCalendar";
@@ -31,16 +32,26 @@ const TABS = [
   { id: "progress", label: "Progress" },
   { id: "study", label: "Study" },
   { id: "visualize", label: "Visualize" },
+  { id: "chats", label: "Chats" },
 ] as const;
 
 interface StudySidebarProps {
   onSelectProblem?: (problem: string) => void;
   onBuildPlan?: () => void;
+  /** Saved-chat controls; the Chats tab is shown when these are provided. */
+  chats?: {
+    activeId: string | null;
+    disabled?: boolean;
+    onSelect: (id: string) => void;
+    onDelete: (id: string) => void;
+    onNew: () => void;
+  };
 }
 
 export function StudySidebar({
   onSelectProblem,
   onBuildPlan,
+  chats,
 }: StudySidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
@@ -97,23 +108,25 @@ export function StudySidebar({
             aria-label="Study tools sections"
             className="flex gap-1 rounded-lg bg-surface-container-high p-1"
           >
-            {TABS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === id}
-                onClick={() => setActiveTab(id)}
-                className={cn(
-                  "flex-1 rounded-md px-2 py-1.5 text-label font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  activeTab === id
-                    ? "bg-card text-primary shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {label}
-              </button>
-            ))}
+            {TABS.filter(({ id }) => id !== "chats" || chats).map(
+              ({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === id}
+                  onClick={() => setActiveTab(id)}
+                  className={cn(
+                    "flex-1 rounded-md px-1 py-1.5 text-label-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    activeTab === id
+                      ? "bg-card text-primary shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ),
+            )}
           </div>
 
           {activeTab === "progress" && (
@@ -193,6 +206,22 @@ export function StudySidebar({
                 </CardContent>
               </Card>
             </div>
+          )}
+
+          {activeTab === "chats" && chats && (
+            <ChatHistoryList
+              activeId={chats.activeId}
+              disabled={chats.disabled}
+              onSelect={(id) => {
+                chats.onSelect(id);
+                setIsOpen(false);
+              }}
+              onDelete={chats.onDelete}
+              onNew={() => {
+                chats.onNew();
+                setIsOpen(false);
+              }}
+            />
           )}
 
           {activeTab === "visualize" && (

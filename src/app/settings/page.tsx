@@ -21,6 +21,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/components/theme-provider";
 import { describeSync, useLeetCodeAccount } from "@/hooks/useLeetCodeAccount";
 import { usePreferences } from "@/hooks/usePreferences";
+import { clearConversations } from "@/lib/chat-history";
 import { resetProgress } from "@/lib/progress";
 import {
   LANGUAGES,
@@ -398,6 +399,8 @@ function CoachingCard() {
 function SessionDataCard() {
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
+  const [confirmingChats, setConfirmingChats] = useState(false);
+  const [chatsCleared, setChatsCleared] = useState(false);
 
   return (
     <SettingsCard icon={Trash2} title="Session Data">
@@ -446,6 +449,53 @@ function SessionDataCard() {
           className="flex items-center gap-1 text-label-sm text-success"
         >
           <Check className="h-4 w-4" /> Study history cleared.
+        </p>
+      )}
+      <Row
+        label="Delete saved chats"
+        description="Removes every conversation saved in this browser. Your progress and preferences stay."
+      >
+        {confirmingChats ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmingChats(false)}
+            >
+              Keep chats
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                clearConversations();
+                setConfirmingChats(false);
+                setChatsCleared(true);
+              }}
+            >
+              Yes, delete chats
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0 text-destructive"
+            onClick={() => {
+              setChatsCleared(false);
+              setConfirmingChats(true);
+            }}
+          >
+            Delete chats
+          </Button>
+        )}
+      </Row>
+      {chatsCleared && (
+        <p
+          role="status"
+          className="flex items-center gap-1 text-label-sm text-success"
+        >
+          <Check className="h-4 w-4" /> Saved chats deleted.
         </p>
       )}
     </SettingsCard>
