@@ -74,3 +74,53 @@ describe("GET /api/leetcode", () => {
     expect(res.status).toBe(502);
   });
 });
+
+describe("GET /api/leetcode/submissions", () => {
+  it("maps recent accepted submissions", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: {
+            matchedUser: { username: "someone" },
+            recentAcSubmissionList: [
+              {
+                title: "Two Sum",
+                titleSlug: "two-sum",
+                timestamp: "1772359200",
+              },
+            ],
+          },
+        }),
+      }),
+    );
+    const { GET: getSubmissions } = await import(
+      "@/app/api/leetcode/submissions/route"
+    );
+    const res = await getSubmissions(
+      new NextRequest(
+        "http://localhost/api/leetcode/submissions?username=someone",
+      ),
+    );
+    const body = await res.json();
+    expect(res.status).toBe(200);
+    expect(body.submissions).toEqual([
+      {
+        title: "Two Sum",
+        titleSlug: "two-sum",
+        solvedAt: new Date(1772359200 * 1000).toISOString(),
+      },
+    ]);
+  });
+
+  it("rejects invalid usernames", async () => {
+    const { GET: getSubmissions } = await import(
+      "@/app/api/leetcode/submissions/route"
+    );
+    const res = await getSubmissions(
+      new NextRequest("http://localhost/api/leetcode/submissions?username=a/b"),
+    );
+    expect(res.status).toBe(400);
+  });
+});

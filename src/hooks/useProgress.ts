@@ -12,6 +12,7 @@ import {
   getStreakCalendar,
   getTopicProgressStats,
   resetProgress,
+  PROGRESS_CHANGE_EVENT,
 } from "@/lib/progress";
 
 export function useProgress() {
@@ -25,6 +26,10 @@ export function useProgress() {
   useEffect(() => {
     refreshProgress();
     setIsLoading(false);
+    // Stay in sync when progress is saved elsewhere (e.g. LeetCode sync).
+    window.addEventListener(PROGRESS_CHANGE_EVENT, refreshProgress);
+    return () =>
+      window.removeEventListener(PROGRESS_CHANGE_EVENT, refreshProgress);
   }, [refreshProgress]);
 
   const updateProblem = useCallback(

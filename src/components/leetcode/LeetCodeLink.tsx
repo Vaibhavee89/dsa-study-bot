@@ -4,9 +4,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ExternalLink, Link2, RefreshCw, Unlink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { syncSolvedProblems, type SyncResult } from "@/lib/leetcode-sync";
 import { Input } from "@/components/ui/input";
 import {
   fetchLeetCodeStats,
+  fetchLeetCodeSubmissions,
   getLinkedUsername,
   linkLeetCodeAccount,
   parseLeetCodeUsername,
@@ -49,6 +51,28 @@ export function LeetCodeLink() {
     };
   }, [username, refreshKey]);
 
+  const [sync, setSync] = useState<SyncResult | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  // Mark problems completed in the app from recent accepted submissions.
+  useEffect(() => {
+    if (!username) return;
+    let cancelled = false;
+    fetchLeetCodeSubmissions(username)
+      .then((submissions) => {
+        if (cancelled) return;
+        setSync(syncSolvedProblems(submissions));
+        setSyncError(null);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setSyncError(e instanceof Error ? e.message : "Sync failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [username, refreshKey]);
+
   const loading = submitting || refreshing;
 
   const handleLink = async (e: React.FormEvent) => {
@@ -81,6 +105,8 @@ export function LeetCodeLink() {
   const handleUnlink = () => {
     unlinkLeetCodeAccount();
     setStats(null);
+    setSync(null);
+    setSyncError(null);
     setError(null);
   };
 
@@ -203,6 +229,27 @@ export function LeetCodeLink() {
             <p className="text-xs text-muted-foreground">
               {stats.streak}-day streak · {stats.totalActiveDays} active days
             </p>
+            {sync && (
+              <p
+                data-testid="leetcode-sync-result"
+                className="rounded-md bg-muted px-2 py-1.5 text-xs"
+              >
+                {sync.newlyCompleted.length > 0
+                  ? `Marked ${sync.newlyCompleted.length} problem${
+                      sync.newlyCompleted.length === 1 ? "" : "s"
+                    } completed: ${sync.newlyCompleted
+                      .map((p) => p.title)
+                      .join(", ")}.`
+                  : sync.matched > 0
+                    ? "Progress is up to date with your LeetCode solves."
+                    : `None of your ${sync.checked} most recent accepted submissions match a problem here.`}
+              </p>
+            )}
+            {syncError && (
+              <p className="text-xs text-destructive">
+                Couldn&apos;t sync solved problems: {syncError}
+              </p>
+            )}
           </>
         )}
         {(!stats || stats.username.toLowerCase() !== username.toLowerCase()) &&

@@ -18,7 +18,7 @@ The bot encourages independent problem-solving by providing thoughtful guidance 
 
 - **Interactive Chat Interface**: Engage in a conversation with the bot to get personalized help on DSA problems.
 - **Markdown Support**: Responses are rendered with rich text formatting, including **links**, **code blocks**, and more.
-- **LeetCode Account Link**: Link your public LeetCode username (from the sidebar or dashboard) to see your solved counts, ranking and streak. Only public profile data is read, and the username is stored in your browser only.
+- **LeetCode Account Link**: Link your public LeetCode username (from the sidebar or dashboard) to see your solved counts, ranking and streak. Only public profile data is read, and the username is stored in your browser only. Problems you recently solved on LeetCode (your last 20 accepted submissions) are automatically marked completed here.
 - **API Key Management**: Securely store and manage your Groq API key.
 - **Responsive Design**: The application works seamlessly across various devices, including desktops, tablets, and mobile phones.
 

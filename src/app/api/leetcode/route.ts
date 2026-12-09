@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseLeetCodeUsername, type LeetCodeStats } from "@/lib/leetcode";
+import { leetcodeGraphql } from "@/lib/leetcode-server";
 
 const QUERY = `
   query userStats($username: String!) {
@@ -37,27 +38,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Only public profile data is requested; no credentials are involved.
-    const response = await fetch("https://leetcode.com/graphql", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Referer: "https://leetcode.com",
-      },
-      body: JSON.stringify({ query: QUERY, variables: { username } }),
-      signal: AbortSignal.timeout(8000),
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: "LeetCode is not responding right now. Try again later." },
-        { status: 502 },
-      );
-    }
-
-    const json = await response.json();
-    const user: MatchedUser | null | undefined = json?.data?.matchedUser;
+    const data = await leetcodeGraphql<{ matchedUser: MatchedUser | null }>(
+      QUERY,
+      { username },
+    );
+    const user = data?.matchedUser;
     if (!user) {
       return NextResponse.json(
         { error: `No LeetCode user named "${username}" was found` },
@@ -88,7 +73,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(stats);
   } catch {
     return NextResponse.json(
-      { error: "Could not reach LeetCode. Try again later." },
+      { error: "LeetCode is not responding right now. Try again later." },
       { status: 502 },
     );
   }

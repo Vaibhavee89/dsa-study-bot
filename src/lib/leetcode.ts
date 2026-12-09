@@ -9,6 +9,13 @@ export interface LeetCodeStats {
   fetchedAt: string;
 }
 
+export interface LeetCodeSubmission {
+  title: string;
+  titleSlug: string;
+  /** ISO timestamp of the accepted submission. */
+  solvedAt: string;
+}
+
 const USERNAME_KEY = "dsa-study-bot-leetcode-username";
 const CHANGE_EVENT = "dsa-study-bot-leetcode-change";
 
@@ -82,4 +89,20 @@ export async function fetchLeetCodeStats(
     );
   }
   return data as LeetCodeStats;
+}
+
+export async function fetchLeetCodeSubmissions(
+  username: string,
+): Promise<LeetCodeSubmission[]> {
+  const response = await fetch(
+    `/api/leetcode/submissions?username=${encodeURIComponent(username)}`,
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new LeetCodeError(
+      data.error || "Could not fetch LeetCode submissions",
+      response.status,
+    );
+  }
+  return data.submissions as LeetCodeSubmission[];
 }
