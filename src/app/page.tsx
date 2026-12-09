@@ -5,11 +5,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
-import { RefreshCw, Send } from "lucide-react";
+import { Compass, RefreshCw, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StudySidebar } from "@/components/sidebar";
+import { getLearnerContextForChat } from "@/lib/coach-context";
+
+const STUDY_PLAN_PROMPT =
+  "Analyze my progress and LeetCode activity. What is my current level, what are my strengths and gaps, and what should I work on next? Build me a study plan with the next problems I should pick up.";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -58,7 +62,10 @@ export default function Page() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ messages: userMessages }),
+        body: JSON.stringify({
+          messages: userMessages,
+          learnerContext: getLearnerContextForChat(),
+        }),
       });
 
       const data = await response.json();
@@ -74,10 +81,8 @@ export default function Page() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    if (!inputValue.trim()) return;
+  const sendPrompt = (text: string) => {
+    if (!text.trim() || isLoading) return;
 
     if (!isConversationStarted) {
       setIsAnimating(true);
@@ -85,18 +90,23 @@ export default function Page() {
 
       setTimeout(() => {
         setIsAnimating(false);
-        submitMessage();
+        submitMessage(text);
       }, 600);
     } else {
-      submitMessage();
+      submitMessage(text);
     }
   };
 
-  const submitMessage = async () => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    sendPrompt(inputValue);
+  };
+
+  const submitMessage = async (text: string) => {
     const newUserMessage = {
       id: messages.length + 1,
       role: "user",
-      content: inputValue,
+      content: text,
     };
 
     setMessages((prev) => [...prev, newUserMessage]);
@@ -224,7 +234,10 @@ export default function Page() {
         <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
           <ThemeToggle />
         </div>
-        <StudySidebar onSelectProblem={(problem) => setInputValue(problem)} />
+        <StudySidebar
+          onSelectProblem={(problem) => setInputValue(problem)}
+          onBuildPlan={() => sendPrompt(STUDY_PLAN_PROMPT)}
+        />
         <div className="min-h-screen p-4 w-full flex md:items-center md:justify-center bg-background antialiased relative overflow-hidden">
           <div className=" p-4 max-w-7xl  mx-auto relative z-10  w-full pt-20 md:pt-0">
             <h1 className="text-3xl md:text-5xl lg:text-7xl mb-2 font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-100 to-neutral-600 bg-opacity-50">
@@ -241,6 +254,16 @@ export default function Page() {
                 }`}
               >
                 <div className="w-full max-w-2xl mb-6">
+                  <div className="flex justify-center mb-4">
+                    <Button
+                      type="button"
+                      onClick={() => sendPrompt(STUDY_PLAN_PROMPT)}
+                      className="gap-2"
+                    >
+                      <Compass className="h-4 w-4" />
+                      Build my study plan
+                    </Button>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Card
                       className="p-4 hover:bg-accent/50 transition-colors cursor-pointer"

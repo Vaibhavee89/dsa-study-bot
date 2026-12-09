@@ -9,6 +9,17 @@ const QUERY = `
       profile { realName userAvatar ranking }
       submitStatsGlobal { acSubmissionNum { difficulty count } }
       userCalendar { streak totalActiveDays }
+      tagProblemCounts {
+        fundamental { tagName tagSlug problemsSolved }
+        intermediate { tagName tagSlug problemsSolved }
+        advanced { tagName tagSlug problemsSolved }
+      }
+      languageProblemCount { languageName problemsSolved }
+    }
+    userContestRanking(username: $username) {
+      rating
+      attendedContestsCount
+      topPercentage
     }
   }
 `;
@@ -24,6 +35,19 @@ interface MatchedUser {
     acSubmissionNum: { difficulty: string; count: number }[];
   };
   userCalendar: { streak: number; totalActiveDays: number } | null;
+  tagProblemCounts?: Record<
+    string,
+    { tagName: string; tagSlug: string; problemsSolved: number }[] | null
+  > | null;
+  languageProblemCount?:
+    | { languageName: string; problemsSolved: number }[]
+    | null;
+}
+
+interface ContestRanking {
+  rating: number;
+  attendedContestsCount: number;
+  topPercentage: number | null;
 }
 
 export async function GET(request: NextRequest) {
@@ -38,11 +62,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const data = await leetcodeGraphql<{ matchedUser: MatchedUser | null }>(
-      QUERY,
-      { username },
-    );
+    const data = await leetcodeGraphql<{
+      matchedUser: MatchedUser | null;
+      userContestRanking?: ContestRanking | null;
+    }>(QUERY, { username });
     const user = data?.matchedUser;
+    const contest = data?.userContestRanking;
     if (!user) {
       return NextResponse.json(
         { error: `No LeetCode user named "${username}" was found` },
@@ -68,6 +93,26 @@ export async function GET(request: NextRequest) {
       },
       streak: user.userCalendar?.streak ?? 0,
       totalActiveDays: user.userCalendar?.totalActiveDays ?? 0,
+      topics: Object.values(user.tagProblemCounts ?? {})
+        .flatMap((tier) => tier ?? [])
+        .filter((t) => t.problemsSolved > 0)
+        .map((t) => ({
+          tagSlug: t.tagSlug,
+          tagName: t.tagName,
+          solved: t.problemsSolved,
+        }))
+        .sort((a, b) => b.solved - a.solved),
+      contest:
+        contest && contest.attendedContestsCount > 0
+          ? {
+              rating: Math.round(contest.rating),
+              attended: contest.attendedContestsCount,
+              topPercentage: contest.topPercentage ?? null,
+            }
+          : null,
+      languages: (user.languageProblemCount ?? [])
+        .map((l) => ({ name: l.languageName, solved: l.problemsSolved }))
+        .sort((a, b) => b.solved - a.solved),
       fetchedAt: new Date().toISOString(),
     };
     return NextResponse.json(stats);
