@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 test.describe("Home Page", () => {
   test.beforeEach(async ({ page }) => {
@@ -59,11 +59,17 @@ test.describe("Theme Toggle", () => {
   });
 });
 
+// The sidebar (always in the DOM) has its own form, so scope to the chat form.
+const chatForm = (page: Page) =>
+  page.locator("form", {
+    has: page.getByPlaceholder(/How can study bot help you/i),
+  });
+
 test.describe("Chat Interaction", () => {
   test("should show send button", async ({ page }) => {
     await page.goto("/");
 
-    const sendButton = page.locator('button[type="submit"]');
+    const sendButton = chatForm(page).locator('button[type="submit"]');
     await expect(sendButton).toBeVisible();
   });
 
@@ -72,7 +78,7 @@ test.describe("Chat Interaction", () => {
   }) => {
     await page.goto("/");
 
-    const sendButton = page.locator('button[type="submit"]');
+    const sendButton = chatForm(page).locator('button[type="submit"]');
     await expect(sendButton).toBeDisabled();
   });
 
@@ -84,7 +90,7 @@ test.describe("Chat Interaction", () => {
     const textarea = page.getByPlaceholder(/How can study bot help you/i);
     await textarea.fill("What is a binary search tree?");
 
-    const sendButton = page.locator('button[type="submit"]');
+    const sendButton = chatForm(page).locator('button[type="submit"]');
     await expect(sendButton).toBeEnabled();
   });
 });
@@ -101,7 +107,7 @@ test.describe("Accessibility", () => {
     expect(count).toBeGreaterThan(0);
 
     // Check textarea has placeholder
-    const textarea = page.getByRole("textbox");
+    const textarea = page.getByPlaceholder(/How can study bot help you/i);
     await expect(textarea).toBeVisible();
   });
 });
