@@ -109,6 +109,7 @@ export function QuizModal({
         ) : currentQuestion ? (
           <div className="space-y-4">
             <QuizCard
+              key={currentIndex}
               question={currentQuestion}
               questionNumber={currentIndex + 1}
               totalQuestions={questions.length}
