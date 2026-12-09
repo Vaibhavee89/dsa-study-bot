@@ -10,6 +10,7 @@ import {
 } from "@/lib/learner-profile";
 import { getPreferences } from "@/lib/preferences";
 import { getProgress } from "@/lib/progress";
+import { getStudySignals } from "@/lib/study-signals";
 
 /**
  * Builds the learner summary sent with chat messages, from data already in
@@ -23,6 +24,7 @@ export function getLearnerContextForChat(): string {
     submissions: shareLeetCode ? getCachedSubmissions() : [],
     progress: getProgress(),
     stretch: getPreferences().stretch,
+    signals: getStudySignals(),
   });
   return formatLearnerContext(profile);
 }

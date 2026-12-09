@@ -8,6 +8,7 @@ import { QuizCard } from "./QuizCard";
 import { QuizResults } from "./QuizResults";
 import { getRandomQuiz, calculateScore, QuizQuestion } from "@/data/quizzes";
 import { TopicSlug } from "@/data/types";
+import { recordQuizAnswer } from "@/lib/study-signals";
 
 interface QuizModalProps {
   isOpen: boolean;
@@ -50,6 +51,11 @@ export function QuizModal({
     answers.every((a) => a !== undefined);
 
   const handleAnswer = (answerIndex: number) => {
+    // Feeds the coach: accuracy per topic shows which topics need work.
+    recordQuizAnswer(
+      currentQuestion.topic,
+      answerIndex === currentQuestion.correctAnswer,
+    );
     const newAnswers = [...answers];
     newAnswers[currentIndex] = answerIndex;
     setAnswers(newAnswers);

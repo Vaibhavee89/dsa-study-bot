@@ -4,6 +4,11 @@ import type { LeetCodeStats, LeetCodeSubmission } from "@/lib/leetcode";
 import { slugFromUrl } from "@/lib/leetcode-sync";
 import type { Stretch } from "@/lib/preferences";
 import type { UserProgress } from "@/lib/progress";
+import {
+  EMPTY_SIGNALS,
+  countDueCards,
+  type StudySignals,
+} from "@/lib/study-signals";
 
 export type Level = "Beginner" | "Intermediate" | "Advanced" | "Expert";
 export type TopicStatus = "strong" | "started" | "untouched";
@@ -141,6 +146,29 @@ export interface TopicCoverage {
   status: TopicStatus;
 }
 
+/** Quiz answers needed in a topic before its accuracy counts as a signal. */
+export const MIN_QUIZ_ANSWERS = 3;
+export const WEAK_QUIZ_BELOW = 60;
+export const STRONG_QUIZ_AT = 80;
+
+export interface QuizTopicSummary {
+  key: string;
+  name: string;
+  answered: number;
+  /** Percentage 0-100. */
+  accuracy: number;
+}
+
+export interface PracticeSummary {
+  quizAnswered: number;
+  quizAccuracy: number | null;
+  weakTopics: QuizTopicSummary[];
+  strongTopics: QuizTopicSummary[];
+  cardsReviewed: number;
+  cardsDue: number;
+  cardsLearned: number;
+}
+
 export interface Recommendation {
   id: string;
   title: string;
@@ -169,6 +197,7 @@ export interface LearnerProfile {
     appStreak: number;
   };
   languages: string[];
+  practice: PracticeSummary;
   recommendations: Recommendation[];
 }
 
@@ -180,6 +209,10 @@ export interface LearnerInput {
   submissions: LeetCodeSubmission[];
   progress: UserProgress;
   problems?: Problem[];
+  /** Quiz and flashcard history; empty when none has been recorded. */
+  signals?: StudySignals;
+  /** Current time in epoch ms (for due-card counts); defaults to now. */
+  now?: number;
 }
 
 export function estimateLevel(
@@ -229,6 +262,57 @@ export function estimateLevel(
   }
 
   return { label, reasons };
+}
+
+/** Rolls quiz answers up to roadmap topics and summarises flashcard reviews. */
+export function summarizePractice(
+  signals: StudySignals,
+  now = Date.now(),
+): PracticeSummary {
+  const quizAnswered = Object.values(signals.quiz).reduce(
+    (n, t) => n + t.answered,
+    0,
+  );
+  const quizCorrect = Object.values(signals.quiz).reduce(
+    (n, t) => n + t.correct,
+    0,
+  );
+
+  const byStep: QuizTopicSummary[] = ROADMAP.flatMap((step) => {
+    const stats = step.appTopics
+      .map((t) => signals.quiz[t])
+      .filter((t) => t !== undefined);
+    const answered = stats.reduce((n, t) => n + t.answered, 0);
+    if (answered < MIN_QUIZ_ANSWERS) return [];
+    const correct = stats.reduce((n, t) => n + t.correct, 0);
+    return [
+      {
+        key: step.key,
+        name: step.name,
+        answered,
+        accuracy: Math.round((correct / answered) * 100),
+      },
+    ];
+  });
+
+  const cards = Object.values(signals.cards);
+  return {
+    quizAnswered,
+    quizAccuracy: quizAnswered
+      ? Math.round((quizCorrect / quizAnswered) * 100)
+      : null,
+    weakTopics: byStep
+      .filter((t) => t.accuracy < WEAK_QUIZ_BELOW)
+      .sort((a, b) => a.accuracy - b.accuracy)
+      .slice(0, 3),
+    strongTopics: byStep
+      .filter((t) => t.accuracy >= STRONG_QUIZ_AT)
+      .sort((a, b) => b.accuracy - a.accuracy)
+      .slice(0, 3),
+    cardsReviewed: cards.length,
+    cardsDue: countDueCards(signals, now),
+    cardsLearned: cards.filter((c) => c.box >= 4).length,
+  };
 }
 
 export function computeCoverage(
@@ -285,6 +369,12 @@ export function recommendProblems(
   const nonStrong = coverage.filter((c) => c.status !== "strong");
   const next = nonStrong[0];
   const gapKeys = new Set(nonStrong.slice(0, 3).map((c) => c.key));
+  const quizWeak = new Map(
+    summarizePractice(
+      input.signals ?? EMPTY_SIGNALS,
+      input.now ?? Date.now(),
+    ).weakTopics.map((t) => [t.key, t]),
+  );
   const stepFor = (topic: TopicSlug) =>
     ROADMAP.find((s) => s.appTopics.includes(topic));
 
@@ -298,9 +388,11 @@ export function recommendProblems(
       const steps = p.topics.map(stepFor).filter((s) => s !== undefined);
       const hitsNext = next && steps.some((s) => s.key === next.key);
       const gapStep = steps.find((s) => gapKeys.has(s.key));
+      const weakStep = steps.find((s) => quizWeak.has(s.key));
       const score =
         (hitsNext ? 3 : 0) +
         (gapStep ? 2 : 0) +
+        (weakStep ? 2 : 0) +
         DIFFICULTY_FIT[level][p.difficulty] +
         STRETCH_BONUS[input.stretch ?? "medium-stretch"][p.difficulty];
       const topicName =
@@ -309,9 +401,11 @@ export function recommendProblems(
         ? `practises ${next.name}, your next roadmap step`
         : gapStep
           ? `strengthens ${gapStep.name}, one of your gaps`
-          : topicName
-            ? `reinforces ${topicName}`
-            : "broadens your practice";
+          : weakStep
+            ? `${weakStep.name} quiz accuracy is only ${quizWeak.get(weakStep.key)!.accuracy}%, so more practice will help`
+            : topicName
+              ? `reinforces ${topicName}`
+              : "broadens your practice";
       return {
         problem: p,
         score,
@@ -387,6 +481,10 @@ export function buildLearnerProfile(input: LearnerInput): LearnerProfile {
       appStreak: progress.dayStreak,
     },
     languages: (stats?.languages ?? []).slice(0, 3).map((l) => l.name),
+    practice: summarizePractice(
+      input.signals ?? EMPTY_SIGNALS,
+      input.now ?? Date.now(),
+    ),
     recommendations: recommendProblems(level.label, coverage, input),
   };
 }
@@ -455,6 +553,32 @@ export function formatLearnerContext(profile: LearnerProfile): string {
   lines.push(`Activity: ${act.join("; ")}`);
   if (activity.recentSolves.length) {
     lines.push(`Recent accepted solves: ${activity.recentSolves.join(", ")}`);
+  }
+
+  const { practice } = profile;
+  if (practice.quizAnswered || practice.cardsReviewed) {
+    const parts: string[] = [];
+    if (practice.quizAnswered) {
+      parts.push(
+        `quizzes: ${practice.quizAnswered} answered, ${practice.quizAccuracy}% correct`,
+      );
+    }
+    if (practice.cardsReviewed) {
+      parts.push(
+        `flashcards: ${practice.cardsReviewed} reviewed, ${practice.cardsLearned} well learned, ${practice.cardsDue} due for review`,
+      );
+    }
+    lines.push(`Practice: ${parts.join("; ")}`);
+    const fmt = (t: QuizTopicSummary) =>
+      `${t.name} (${t.accuracy}% over ${t.answered} answers)`;
+    if (practice.weakTopics.length) {
+      lines.push(`Quiz weak spots: ${practice.weakTopics.map(fmt).join(", ")}`);
+    }
+    if (practice.strongTopics.length) {
+      lines.push(
+        `Quiz strong spots: ${practice.strongTopics.map(fmt).join(", ")}`,
+      );
+    }
   }
 
   if (profile.recommendations.length) {
