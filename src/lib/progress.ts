@@ -30,6 +30,7 @@ export interface DailyActivity {
 }
 
 const STORAGE_KEY = "dsa-study-bot-progress";
+export const PROGRESS_CHANGE_EVENT = "dsa-study-bot-progress-change";
 const ACTIVITY_KEY = "dsa-study-bot-activity";
 
 const getDefaultProgress = (): UserProgress => ({
@@ -58,6 +59,7 @@ export function saveProgress(progress: UserProgress): void {
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    window.dispatchEvent(new Event(PROGRESS_CHANGE_EVENT));
   } catch (error) {
     console.error("Failed to save progress:", error);
   }
@@ -119,6 +121,48 @@ export function updateProblemProgress(
 
   saveProgress(progress);
   updateDailyActivity(isNewAttempt, isNewCompletion);
+}
+
+/**
+ * Marks a problem completed because it was solved elsewhere (e.g. LeetCode).
+ * Updates totals and topic progress but deliberately not the day streak or
+ * daily activity, since the solve did not happen today.
+ * Returns true if the problem was newly marked completed.
+ */
+export function markCompletedFromSync(
+  problemId: string,
+  topics: string[],
+  solvedAt: string,
+): boolean {
+  const progress = getProgress();
+  const existing = progress.problems[problemId];
+  if (existing?.status === "completed") return false;
+
+  const date = solvedAt.split("T")[0];
+  if (!existing) progress.totalProblemsAttempted++;
+  progress.totalProblemsCompleted++;
+
+  progress.problems[problemId] = {
+    ...existing,
+    problemId,
+    hintsUsed: existing?.hintsUsed ?? [],
+    status: "completed",
+    attempts: Math.max(existing?.attempts ?? 0, 1),
+    lastAttempted: existing?.lastAttempted || date,
+    completedAt: date,
+  };
+
+  topics.forEach((topic) => {
+    const tp = (progress.topicProgress[topic] ??= {
+      attempted: 0,
+      completed: 0,
+    });
+    if (!existing) tp.attempted++;
+    tp.completed++;
+  });
+
+  saveProgress(progress);
+  return true;
 }
 
 export function markHintUsed(problemId: string, hintLevel: number): void {

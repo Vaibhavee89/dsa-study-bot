@@ -12,6 +12,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LeetCodeLink } from "@/components/leetcode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StreakCard } from "@/components/progress/StreakCard";
 import { StreakCalendar } from "@/components/progress/StreakCalendar";
@@ -100,6 +101,7 @@ export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
 
           {activeTab === "progress" && (
             <div className="space-y-4">
+              <LeetCodeLink />
               <StreakCard />
               <StreakCalendar days={21} />
               <TopicProgress />
