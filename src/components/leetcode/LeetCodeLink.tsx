@@ -9,6 +9,10 @@ import { Input } from "@/components/ui/input";
 import {
   fetchLeetCodeStats,
   fetchLeetCodeSubmissions,
+  getShareWithCoach,
+  setCachedStats,
+  setCachedSubmissions,
+  setShareWithCoach,
   getLinkedUsername,
   linkLeetCodeAccount,
   parseLeetCodeUsername,
@@ -22,6 +26,11 @@ export function LeetCodeLink() {
     subscribeToLeetCodeLink,
     getLinkedUsername,
     () => null,
+  );
+  const shareWithCoach = useSyncExternalStore(
+    subscribeToLeetCodeLink,
+    getShareWithCoach,
+    () => true,
   );
   const [input, setInput] = useState("");
   const [stats, setStats] = useState<LeetCodeStats | null>(null);
@@ -37,6 +46,7 @@ export function LeetCodeLink() {
       .then((result) => {
         if (cancelled) return;
         setStats(result);
+        setCachedStats(result);
         setError(null);
       })
       .catch((e) => {
@@ -61,6 +71,7 @@ export function LeetCodeLink() {
     fetchLeetCodeSubmissions(username)
       .then((submissions) => {
         if (cancelled) return;
+        setCachedSubmissions(submissions);
         setSync(syncSolvedProblems(submissions));
         setSyncError(null);
       })
@@ -88,6 +99,7 @@ export function LeetCodeLink() {
       // Verify the account exists before saving the link.
       const result = await fetchLeetCodeStats(parsed);
       setStats(result);
+      setCachedStats(result);
       linkLeetCodeAccount(result.username);
       setInput("");
     } catch (err) {
@@ -242,7 +254,9 @@ export function LeetCodeLink() {
                       .join(", ")}.`
                   : sync.matched > 0
                     ? "Progress is up to date with your LeetCode solves."
-                    : `None of your ${sync.checked} most recent accepted submissions match a problem here.`}
+                    : sync.checked === 0
+                      ? "No recent accepted submissions on LeetCode to sync."
+                      : `None of your ${sync.checked} most recent accepted submissions match a problem here.`}
               </p>
             )}
             {syncError && (
@@ -256,6 +270,22 @@ export function LeetCodeLink() {
           !error && (
             <p className="text-xs text-muted-foreground">Loading stats...</p>
           )}
+        <label className="flex items-start gap-2 border-t pt-3 text-xs">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={shareWithCoach}
+            onChange={(e) => setShareWithCoach(e.target.checked)}
+          />
+          <span>
+            <span className="font-medium">Use my LeetCode stats in chat</span>
+            <span className="block text-muted-foreground">
+              {shareWithCoach
+                ? "Solved counts, topics and recent solves (never your username) are sent to Groq, the AI provider, with each message for personalised advice."
+                : "Off: chat only sees your progress in this app."}
+            </span>
+          </span>
+        </label>
       </CardContent>
     </Card>
   );

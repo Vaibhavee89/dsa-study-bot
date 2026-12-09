@@ -6,6 +6,15 @@ export interface LeetCodeStats {
   solved: { all: number; easy: number; medium: number; hard: number };
   streak: number;
   totalActiveDays: number;
+  /** Solved counts per LeetCode topic tag (e.g. "dynamic-programming"). */
+  topics: { tagSlug: string; tagName: string; solved: number }[];
+  contest: {
+    rating: number;
+    attended: number;
+    /** Percentile, e.g. 12.5 means top 12.5%. */
+    topPercentage: number | null;
+  } | null;
+  languages: { name: string; solved: number }[];
   fetchedAt: string;
 }
 
@@ -17,6 +26,9 @@ export interface LeetCodeSubmission {
 }
 
 const USERNAME_KEY = "dsa-study-bot-leetcode-username";
+const STATS_KEY = "dsa-study-bot-leetcode-stats";
+const SUBMISSIONS_KEY = "dsa-study-bot-leetcode-submissions";
+const SHARE_KEY = "dsa-study-bot-share-with-coach";
 const CHANGE_EVENT = "dsa-study-bot-leetcode-change";
 
 // LeetCode usernames: letters, digits, underscores and hyphens.
@@ -54,6 +66,61 @@ export function linkLeetCodeAccount(username: string): void {
 
 export function unlinkLeetCodeAccount(): void {
   localStorage.removeItem(USERNAME_KEY);
+  localStorage.removeItem(STATS_KEY);
+  localStorage.removeItem(SUBMISSIONS_KEY);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+function readJson<T>(key: string): T | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage full or unavailable: caching is best-effort.
+  }
+}
+
+/** Last fetched stats, cached so the chat can use them without refetching. */
+export function getCachedStats(): LeetCodeStats | null {
+  return readJson<LeetCodeStats>(STATS_KEY);
+}
+
+export function setCachedStats(stats: LeetCodeStats): void {
+  writeJson(STATS_KEY, stats);
+}
+
+export function getCachedSubmissions(): LeetCodeSubmission[] {
+  return readJson<LeetCodeSubmission[]>(SUBMISSIONS_KEY) ?? [];
+}
+
+export function setCachedSubmissions(submissions: LeetCodeSubmission[]): void {
+  writeJson(SUBMISSIONS_KEY, submissions);
+}
+
+/**
+ * Whether LeetCode stats may be included in AI chat requests.
+ * On by default; the username itself is never sent.
+ */
+export function getShareWithCoach(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return localStorage.getItem(SHARE_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+export function setShareWithCoach(share: boolean): void {
+  localStorage.setItem(SHARE_KEY, String(share));
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 

@@ -16,6 +16,30 @@ describe("GET /api/leetcode", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("reports no contest data for users who never competed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: {
+            matchedUser: {
+              username: "newbie",
+              profile: { realName: "", userAvatar: "", ranking: 0 },
+              submitStatsGlobal: { acSubmissionNum: [] },
+              userCalendar: null,
+            },
+            userContestRanking: null,
+          },
+        }),
+      }),
+    );
+    const body = await (await GET(req("?username=newbie"))).json();
+    expect(body.contest).toBeNull();
+    expect(body.topics).toEqual([]);
+    expect(body.languages).toEqual([]);
+  });
+
   it("returns 404 when the user does not exist", async () => {
     vi.stubGlobal(
       "fetch",
@@ -51,6 +75,25 @@ describe("GET /api/leetcode", () => {
                 ],
               },
               userCalendar: { streak: 3, totalActiveDays: 20 },
+              tagProblemCounts: {
+                fundamental: [
+                  { tagName: "Array", tagSlug: "array", problemsSolved: 8 },
+                  { tagName: "Sorting", tagSlug: "sorting", problemsSolved: 0 },
+                ],
+                intermediate: [
+                  { tagName: "Tree", tagSlug: "tree", problemsSolved: 2 },
+                ],
+                advanced: null,
+              },
+              languageProblemCount: [
+                { languageName: "Java", problemsSolved: 3 },
+                { languageName: "Python3", problemsSolved: 7 },
+              ],
+            },
+            userContestRanking: {
+              rating: 1612.7,
+              attendedContestsCount: 4,
+              topPercentage: 22.5,
             },
           },
         }),
@@ -65,6 +108,15 @@ describe("GET /api/leetcode", () => {
       solved: { all: 10, easy: 5, medium: 4, hard: 1 },
       streak: 3,
       totalActiveDays: 20,
+      topics: [
+        { tagSlug: "array", tagName: "Array", solved: 8 },
+        { tagSlug: "tree", tagName: "Tree", solved: 2 },
+      ],
+      contest: { rating: 1613, attended: 4, topPercentage: 22.5 },
+      languages: [
+        { name: "Python3", solved: 7 },
+        { name: "Java", solved: 3 },
+      ],
     });
   });
 

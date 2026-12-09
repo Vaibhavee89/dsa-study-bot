@@ -111,3 +111,31 @@ test.describe("Accessibility", () => {
     await expect(textarea).toBeVisible();
   });
 });
+
+test.describe("Study plan", () => {
+  test("Build my study plan sends the request with the learner profile", async ({
+    page,
+  }) => {
+    let body: {
+      messages: { content: string }[];
+      learnerContext: string;
+    } | null = null;
+    await page.route("**/api/chat", async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({
+        json: { content: "## Your level\nBeginner, based on this app." },
+      });
+    });
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Build my study plan" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Your level" }),
+    ).toBeVisible();
+    expect(body).not.toBeNull();
+    expect(body!.messages.at(-1)!.content).toMatch(/study plan/i);
+    expect(body!.learnerContext).toMatch(/Estimated level:/);
+    expect(body!.learnerContext).toMatch(/this app only/);
+  });
+});

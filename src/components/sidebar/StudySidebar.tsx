@@ -10,6 +10,7 @@ import {
   ChevronRight,
   X,
   BarChart3,
+  Compass,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LeetCodeLink } from "@/components/leetcode";
@@ -25,9 +26,13 @@ import { ArrayVisualizer } from "@/components/visualizer";
 
 interface StudySidebarProps {
   onSelectProblem?: (problem: string) => void;
+  onBuildPlan?: () => void;
 }
 
-export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
+export function StudySidebar({
+  onSelectProblem,
+  onBuildPlan,
+}: StudySidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
   const [showFlashcards, setShowFlashcards] = useState(false);
@@ -124,6 +129,18 @@ export function StudySidebar({ onSelectProblem }: StudySidebarProps) {
                   <CardTitle className="text-lg">Quick Practice</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
+                  {onBuildPlan && (
+                    <Button
+                      className="w-full justify-start"
+                      onClick={() => {
+                        onBuildPlan();
+                        setIsOpen(false);
+                      }}
+                    >
+                      <Compass className="h-4 w-4 mr-2" />
+                      Build my Study Plan
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     className="w-full justify-start"
