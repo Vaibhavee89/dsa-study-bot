@@ -140,3 +140,33 @@ test.describe("Study plan", () => {
     expect(body!.learnerContext).toMatch(/this app only/);
   });
 });
+
+test("a reply cut off mid-stream is kept and marked as interrupted", async ({
+  page,
+}) => {
+  // Replace fetch for the chat call with a stream that sends some text and
+  // then errors, as a dropped connection would.
+  await page.addInitScript(() => {
+    const realFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (String(input).includes("/api/chat")) {
+        const enc = new TextEncoder();
+        const body = new ReadableStream({
+          start(controller) {
+            controller.enqueue(enc.encode("Partial answer"));
+            setTimeout(() => controller.error(new Error("network lost")), 50);
+          },
+        });
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }
+      return realFetch(input, init);
+    };
+  });
+  await page.goto("/");
+  await page.getByPlaceholder(/How can study bot help you/i).fill("hello");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("interrupted-notice")).toBeVisible();
+  await expect(page.getByTestId("assistant-message").last()).toContainText(
+    "Partial answer",
+  );
+});

@@ -108,22 +108,26 @@ export default function Page() {
       );
     } catch (error) {
       console.error("Error calling chat API:", error);
-      // Keep whatever streamed in; otherwise show the error as the reply.
-      setMessages((prev) =>
-        prev.some((m) => m.id === assistantId)
-          ? prev
-          : [
-              ...prev,
-              {
-                id: assistantId,
-                role: "assistant",
-                content:
-                  error instanceof Error && error.message.startsWith("Too many")
-                    ? error.message
-                    : CHAT_ERROR_MESSAGE,
-              },
-            ],
-      );
+      setMessages((prev) => {
+        // Failed after text arrived: keep it, but flag it as incomplete.
+        if (prev.some((m) => m.id === assistantId)) {
+          return prev.map((m) =>
+            m.id === assistantId ? { ...m, interrupted: true } : m,
+          );
+        }
+        // Failed before any text: show the error as the reply.
+        return [
+          ...prev,
+          {
+            id: assistantId,
+            role: "assistant",
+            content:
+              error instanceof Error && error.message.startsWith("Too many")
+                ? error.message
+                : CHAT_ERROR_MESSAGE,
+          },
+        ];
+      });
     }
     setIsLoading(false);
   };

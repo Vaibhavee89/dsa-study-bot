@@ -5,6 +5,8 @@ export interface ChatMessageData {
   id: number;
   role: "user" | "assistant";
   content: string;
+  /** The reply stopped before it finished; the text is partial. */
+  interrupted?: boolean;
 }
 
 function AssistantAvatar() {
@@ -42,6 +44,16 @@ export function Message({ message }: { message: ChatMessageData }) {
         <div className="max-w-prose min-w-0 [&:has(table)]:max-w-none">
           <Markdown>{message.content}</Markdown>
         </div>
+        {message.interrupted && (
+          <p
+            role="alert"
+            className="mt-1 text-label-sm text-destructive"
+            data-testid="interrupted-notice"
+          >
+            This reply was interrupted and may be incomplete. Send your message
+            again to retry.
+          </p>
+        )}
       </div>
     </div>
   );
