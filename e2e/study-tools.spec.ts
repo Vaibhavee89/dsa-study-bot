@@ -36,6 +36,31 @@ test.describe("Study tools", () => {
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
   });
+
+  test("modal keeps focus inside and returns it to the opener on close", async ({
+    page,
+  }) => {
+    const opener = page.getByRole("button", { name: "Review Flashcards" });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "DSA Flashcards" });
+    await expect(dialog).toBeVisible();
+
+    const insideDialog = () =>
+      page.evaluate(() =>
+        Boolean(document.activeElement?.closest('[role="dialog"]')),
+      );
+    await expect.poll(insideDialog).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      expect(await insideDialog()).toBe(true);
+    }
+    await page.keyboard.press("Shift+Tab");
+    expect(await insideDialog()).toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
 });
 
 test("dashboard renders the redesigned sections", async ({ page }) => {
