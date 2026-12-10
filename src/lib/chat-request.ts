@@ -8,8 +8,7 @@ export interface ChatMessage {
 }
 
 export type ValidationResult =
-  | { ok: true; messages: ChatMessage[] }
-  | { ok: false; error: string };
+  { ok: true; messages: ChatMessage[] } | { ok: false; error: string };
 
 /**
  * Validates the untrusted messages array. Only user/assistant roles are
