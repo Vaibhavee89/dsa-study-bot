@@ -40,8 +40,7 @@ interface MatchedUser {
     { tagName: string; tagSlug: string; problemsSolved: number }[] | null
   > | null;
   languageProblemCount?:
-    | { languageName: string; problemsSolved: number }[]
-    | null;
+    { languageName: string; problemsSolved: number }[] | null;
 }
 
 interface ContestRanking {

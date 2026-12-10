@@ -28,10 +28,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   const difficulty = interaction.options.getString("difficulty") as
-    | "easy"
-    | "medium"
-    | "hard"
-    | null;
+    "easy" | "medium" | "hard" | null;
   const topic = interaction.options.getString("topic");
 
   let problem;

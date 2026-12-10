@@ -147,9 +147,8 @@ describe("GET /api/leetcode/submissions", () => {
         }),
       }),
     );
-    const { GET: getSubmissions } = await import(
-      "@/app/api/leetcode/submissions/route"
-    );
+    const { GET: getSubmissions } =
+      await import("@/app/api/leetcode/submissions/route");
     const res = await getSubmissions(
       new NextRequest(
         "http://localhost/api/leetcode/submissions?username=someone",
@@ -167,9 +166,8 @@ describe("GET /api/leetcode/submissions", () => {
   });
 
   it("rejects invalid usernames", async () => {
-    const { GET: getSubmissions } = await import(
-      "@/app/api/leetcode/submissions/route"
-    );
+    const { GET: getSubmissions } =
+      await import("@/app/api/leetcode/submissions/route");
     const res = await getSubmissions(
       new NextRequest("http://localhost/api/leetcode/submissions?username=a/b"),
     );

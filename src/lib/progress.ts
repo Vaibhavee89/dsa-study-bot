@@ -1,8 +1,5 @@
 export type ProblemStatus =
-  | "not_started"
-  | "in_progress"
-  | "completed"
-  | "revisit";
+  "not_started" | "in_progress" | "completed" | "revisit";
 
 export interface ProblemProgress {
   problemId: string;
